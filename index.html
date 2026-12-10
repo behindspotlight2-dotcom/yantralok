@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YantraLok | Divine Shopping</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fffaf1;--paper:#fffdf8;--gold:#b88936;--gold2:#e3c17c;--orange:#a94f20;--ink:#292016;--muted:#8b8175;--line:#eee4d5;--green:#32734d;--shadow:0 12px 35px rgba(73,47,19,.08)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.topbar{background:#352319;color:#f8e8c6;text-align:center;padding:9px;font-size:11px;letter-spacing:1.4px}
+header{background:rgba(255,253,248,.97);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line)}
+.nav{max-width:1200px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.logo{font-family:'Playfair Display';font-size:28px;color:#75431e;cursor:pointer}.logo small{display:block;font:9px 'DM Sans';letter-spacing:4px;color:var(--gold);text-align:center}
+.navlinks,.actions{display:flex;gap:20px;align-items:center}.navlinks button,.iconbtn{border:0;background:none;color:var(--ink);font-size:13px;font-weight:600}.iconbtn{font-size:20px;position:relative}
+.count{position:absolute;top:-8px;right:-9px;background:var(--orange);color:white;border-radius:50%;font-size:9px;padding:3px 5px}
+.searchwrap{max-width:1200px;margin:0 auto;padding:0 22px 13px}.searchwrap input{width:100%;padding:12px 17px;border:1px solid var(--line);border-radius:30px;background:#faf6ed;outline:none}
+main{max-width:1200px;margin:auto;padding:28px 22px 100px;min-height:75vh}.screen{display:none;animation:fade .2s}.screen.active{display:block}
+@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(115deg,#39251a,#704326 62%,#a76b32);color:white;border-radius:22px;min-height:370px;padding:55px 6%;display:flex;align-items:center;position:relative;overflow:hidden}
+.hero:after{content:"ॐ";position:absolute;right:7%;font-size:230px;color:#ffffff12;font-family:serif}.hero-content{max-width:540px;position:relative;z-index:1}
+.eyebrow{color:#eacb8c;font-size:11px;letter-spacing:3px;text-transform:uppercase;margin-bottom:15px}
+.hero h1{font:clamp(38px,5vw,62px)/1.12 'Playfair Display';margin-bottom:18px}.hero p{color:#f0dfc6;line-height:1.8;font-size:14px;max-width:450px}
+.btn{border:0;border-radius:9px;padding:13px 20px;background:var(--orange);color:white;font-weight:700;font-size:13px;transition:.2s}.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:#fff}.btn.dark{background:#352319}.btn.outline{background:transparent;border:1px solid var(--gold);color:#82521f}.btn.light{background:#f5ead7;color:#69411d}
+.hero .btn{margin-top:25px;background:#e6c27e;color:#392719}
+.sectionhead{display:flex;justify-content:space-between;align-items:end;margin:38px 0 19px;gap:10px}.sectionhead h2,.page-title{font:30px 'Playfair Display'}
+.sectionhead p{font-size:12px;color:var(--muted);margin-top:5px}.textbtn{border:0;background:none;color:var(--orange);font-weight:700;font-size:12px}
+.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}.cat{border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:20px 10px;text-align:center;cursor:pointer;transition:.2s} .cat-image {
+  width: 100%;
+  height: 100px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto 10px;
+  border-radius: 10px;
+}
+
+.cat .emoji {
+  font-size: 40px;
+  margin-bottom: 10px;
+}
+
+.cat strong {
+  display: block;
+}
+.cat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}.cat .emoji{font-size:31px;margin-bottom:10px}.cat strong{font-size:12px}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}.product{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.product-img{height:190px;background:linear-gradient(145deg,#f2e6d1,#e7d3b2);display:flex;align-items:center;justify-content:center;font-size:65px;overflow:hidden}
+.product-img img{width:100%;height:100%;object-fit:cover}.product-info{padding:14px}.product-info small{color:var(--gold);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.product-info h3{font-size:14px;margin:6px 0}.price{font-weight:800;font-size:15px}.oldprice{font-size:11px;color:#aaa;text-decoration:line-through;margin-left:5px}
+.addbtn{width:100%;margin-top:12px;padding:10px;border:1px solid var(--gold);border-radius:7px;background:transparent;color:#87531f;font-weight:700;font-size:11px}
+.addbtn:hover{background:var(--gold);color:white}
+.product-actions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:7px;
+}
+
+.addbtn,.buybtn{
+  width:100%;
+  margin-top:12px;
+  padding:10px 5px;
+  border-radius:7px;
+  font-size:10px;
+  font-weight:700;
+}
+
+.buybtn{
+  border:1px solid var(--orange);
+  background:var(--orange);
+  color:white;
+}
+
+.buybtn:hover{
+  background:#823b18;
+}
+.heart{position:absolute;right:11px;top:11px;z-index:2;border:0;background:white;border-radius:50%;width:34px;height:34px;font-size:17px}
+.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:35px}.benefit{padding:20px;border:1px solid var(--line);border-radius:12px;background:#fffdf8}
+.benefit strong{font-size:13px}.benefit p{color:var(--muted);font-size:11px;margin-top:6px}
+.page-title{margin:5px 0 8px}.subtitle{color:var(--muted);font-size:13px;margin-bottom:25px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:15px 0;gap:10px}select,.field input,.field textarea{padding:12px;border:1px solid var(--line);border-radius:8px;background:#fffdf8;width:100%;outline:none}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:15px}.detail-image{min-height:360px;border-radius:18px;background:linear-gradient(145deg,#f1e5cf,#e4d1af);display:grid;place-items:center;font-size:120px;overflow:hidden}
+.detail-image img{width:100%;height:100%;min-height:360px;object-fit:cover}
+/* PRODUCT IMAGE GALLERY */
+.detail-gallery{
+  width:100%;
+}
+
+.detail-image{
+  min-height:360px;
+}
+
+.detail-image img{
+  width:100%;
+  height:100%;
+  min-height:360px;
+  object-fit:cover;
+}
+
+.detail-thumbs{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+  flex-wrap:wrap;
+}
+
+.detail-thumb{
+  width:75px;
+  height:75px;
+  border:2px solid var(--line);
+  border-radius:9px;
+  overflow:hidden;
+  padding:0;
+  background:white;
+}
+
+.detail-thumb.active{
+  border-color:var(--gold);
+}
+
+.detail-thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+@media(max-width:800px){
+  .detail-image{
+    min-height:260px;
+  }
+  .detail-image img{
+    min-height:260px;
+  }
+}
+.detail-info h1{font:36px 'Playfair Display';margin:10px 0}.detail-info p{color:var(--muted);line-height:1.8;font-size:14px;margin:18px 0}.detail-info .price{font-size:25px}
+.qty{display:flex;align-items:center;gap:14px;margin:20px 0}.qty button{border:1px solid var(--line);background:white;border-radius:6px;width:32px;height:32px}
+.layout{display:grid;grid-template-columns:1.5fr 1fr;gap:25px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:15px}
+.panel h3{font-size:15px;margin-bottom:17px}.cartitem{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cartpic{width:65px;height:65px;border-radius:9px;background:#f1e5cf;display:grid;place-items:center;font-size:28px;flex-shrink:0;overflow:hidden}.cartpic img{width:100%;height:100%;object-fit:cover}
+.cartitem h4{font-size:13px;margin-bottom:5px}.cartitem p{font-size:12px;color:var(--muted)}.cartitem .remove{margin-left:auto;border:0;background:none;color:#b44;font-size:12px}
+.summaryline{display:flex;justify-content:space-between;margin:13px 0;font-size:13px;gap:10px}.total{border-top:1px solid var(--line);padding-top:15px;font-size:17px;font-weight:800}.full{width:100%;margin-top:13px}
+.field{margin-bottom:14px}.field label{font-size:12px;font-weight:700;display:block;margin-bottom:7px}.field textarea{min-height:85px;resize:vertical}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.addresscard{padding:16px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:white}.addresscard.selected{border:2px solid var(--gold)}
+.addresscard p{font-size:12px;color:var(--muted);line-height:1.7;margin:7px 0}.addresscard button{margin-right:10px}
+.empty{text-align:center;padding:65px 15px;background:var(--paper);border:1px dashed var(--line);border-radius:15px;grid-column:1/-1}
+.empty .emoji{font-size:48px;margin-bottom:15px}.empty h3{font:24px 'Playfair Display';margin-bottom:8px}.empty p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.profiletop{display:flex;gap:18px;align-items:center;padding:25px;background:#f3e8d5;border-radius:15px;margin-bottom:20px}
+.avatar{width:65px;height:65px;border-radius:50%;background:#82512c;color:white;display:grid;place-items:center;font:27px 'Playfair Display'}
+.menurow{width:100%;display:flex;justify-content:space-between;padding:17px 5px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:600;font-size:13px}
+.order{border:1px solid var(--line);padding:17px;border-radius:12px;margin-bottom:12px;background:white}.status{font-size:10px;color:var(--green);background:#e8f4e9;padding:5px 9px;border-radius:20px}
+footer{background:#302117;color:#f5e9d3;padding:40px 22px}.footerinner{max-width:1200px;margin:auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px}
+footer p,footer button{font-size:12px;color:#cbbba5;line-height:2}footer button{display:block;background:none;border:0}footer h3{font:23px 'Playfair Display';margin-bottom:12px}footer h4{margin-bottom:12px}
+.mobilebar{display:none}.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#352319;color:white;padding:13px 22px;border-radius:30px;font-size:12px;z-index:100;box-shadow:var(--shadow);max-width:90%;text-align:center}
+.back{border:0;background:none;color:var(--orange);font-weight:700;margin-bottom:20px}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0}
+@media(max-width:800px){.nav{padding:12px 15px}.navlinks{display:none}.logo{font-size:24px}.searchwrap{padding:0 15px 12px}main{padding:18px 15px 90px}
+.hero{min-height:340px;padding:35px 25px}.hero:after{right:-15%;font-size:180px}.categories{
+  display:grid;
+}
+  .categories{
+  grid-template-columns:repeat(3,1fr);
+  gap:7px;
+}
+
+.cat{
+  padding:7px 5px;
+  min-width:0;
+}
+
+.cat-image{
+  width:65px;
+  height:55px;
+  object-fit:cover;
+  border-radius:9px;
+  margin:0 auto 7px;
+}
+
+.cat strong{
+  font-size:12px;
+}
+.products{grid-template-columns:repeat(2,1fr);gap:11px}.product-img{height:150px}.detail,.layout{grid-template-columns:1fr;gap:15px}.detail-image{min-height:260px}
+.benefits{grid-template-columns:1fr}.footerinner{grid-template-columns:1fr 1fr}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);z-index:30;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom))}
+.mobilebar button{border:0;background:none;font-size:10px;color:#594331;display:grid;gap:4px;justify-items:center}.mobilebar span{font-size:19px}}
+@media(max-width:420px){.formgrid{grid-template-columns:1fr}.footerinner{grid-template-columns:1fr 1fr}.product-img{height:130px}}
+
+
+/* ===== YANTRALOK SPLASH SCREEN ===== */
+.yl-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at center, #fffdf1 0%, #fcebc7 55%, #f5dba8 100%);
+  transition: opacity .6s ease, visibility .6s ease;
+}
+
+.yl-splash.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.yl-splash::before {
+  content: "";
+  position: absolute;
+  width: min(85vw, 620px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(184,137,54,.35);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 15px rgba(184,137,54,.06),
+    0 0 0 35px rgba(184,137,54,.07),
+    0 0 80px rgba(184,137,54,.18);
+  animation: splashRotate 35s linear infinite;
+}
+
+.yl-splash::after {
+  content: "✧";
+  position: absolute;
+  top: 12%;
+  left: 12%;
+  color: #c69a4c;
+  font-size: 35px;
+  text-shadow: 0 0 25px #d6a74c;
+  animation: splashGlow 2s ease-in-out infinite alternate;
+}
+
+.splash-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  width: 90%;
+  max-width: 650px;
+  animation: splashAppear 1s ease both;
+}
+
+.splash-emblem {
+  width: 155px;
+  height: 155px;
+  margin: 0 auto 20px;
+  border: 2px solid #c39745;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #fff9e7, #f4d99e);
+  box-shadow: 0 0 0 9px rgba(194,148,66,.12),
+              0 0 45px rgba(184,137,54,.25);
+  animation: splashPulse 2.5s ease-in-out infinite;
+}
+
+.splash-emblem-inner {
+  width: 125px;
+  height: 125px;
+  border: 1px solid #c39745;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.splash-om {
+  font-family: serif;
+  font-size: 65px;
+  line-height: 1;
+  color: #a94f20;
+}
+
+.splash-lotus {
+  font-size: 29px;
+  margin-top: 5px;
+}
+
+.splash-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 9vw, 78px);
+  font-weight: 700;
+  letter-spacing: -2px;
+  color: #71321c;
+  text-shadow: 0 2px 1px #e8c987;
+}
+
+.splash-tagline {
+  margin-top: 8px;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #986a2c;
+  font-weight: 700;
+}
+
+.splash-divider {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 28px 0 20px;
+  color: #bb8a36;
+}
+
+.splash-divider span {
+  width: 65px;
+  height: 1px;
+  background: #c39745;
+}
+
+.splash-loading {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: #75431e;
+  margin-bottom: 15px;
+}
+
+.splash-progress {
+  width: 210px;
+  height: 5px;
+  margin: auto;
+  border-radius: 10px;
+  background: #e8d5ae;
+  overflow: hidden;
+}
+
+.splash-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #a66c22, #f0ce78);
+  animation: splashLoad 1.5s ease forwards;
+}
+
+.splash-corner {
+  position: absolute;
+  width: 65px;
+  height: 65px;
+  border-color: rgba(184,137,54,.5);
+  border-style: solid;
+}
+
+.top-left {top: 18px;left: 18px;border-width: 2px 0 0 2px}
+.top-right {top: 18px;right: 18px;border-width: 2px 2px 0 0}
+.bottom-left {bottom: 18px;left: 18px;border-width: 0 0 2px 2px}
+.bottom-right {bottom: 18px;right: 18px;border-width: 0 2px 2px 0}
+
+@keyframes splashLoad {
+  to {width: 100%}
+}
+@keyframes splashAppear {
+  from {opacity: 0;transform: translateY(18px)}
+  to {opacity: 1;transform: translateY(0)}
+}
+@keyframes splashPulse {
+  50% {transform: scale(1.045);box-shadow: 0 0 0 13px rgba(194,148,66,.1),0 0 55px rgba(184,137,54,.3)}
+}
+@keyframes splashRotate {
+  to {transform: rotate(360deg)}
+}
+@keyframes splashGlow {
+  to {opacity: .45;transform: scale(1.3)}
+}
+
+@media(max-width:600px) {
+  .splash-emblem {width:125px;height:125px}
+  .splash-emblem-inner {width:100px;height:100px}
+  .splash-om {font-size:52px}
+  .splash-lotus {font-size:23px}
+  .splash-tagline {font-size:8px;letter-spacing:2px}
+  .splash-corner {width:35px;height:35px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .splash-emblem,.yl-splash::before,.yl-splash::after,
+  .splash-content,.splash-progress-fill {animation:none}
+}
+.categories .cat img.cat-image {
+  width: 45px !important;
+  height: 45px !important;
+  max-width: 45px !important;
+  min-width: 45px !important;
+  object-fit: cover !important;
+  display: block !important;
+  margin: 0 auto 5px !important;
+}
+
+.categories .cat {
+  padding: 5px !important;
+}
+/* ORDER STATUS NOTIFICATION */
+.order-notification {
+  display: none;
+  background: #fff3d9;
+  border: 1px solid #e5c47e;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 15px 0 20px;
+  color: #68451e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.order-notification.show {
+  display: block;
+}
+
+.order-notification strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<div id="ylSplash" class="yl-splash">
+  <div class="splash-corner top-left"></div>
+  <div class="splash-corner top-right"></div>
+  <div class="splash-corner bottom-left"></div>
+  <div class="splash-corner bottom-right"></div>
+
+  <div class="splash-content">
+    <div class="splash-emblem">
+      <div class="splash-emblem-inner">
+        <span class="splash-om">ॐ</span>
+        <span class="splash-lotus">🪷</span>
+      </div>
+    </div>
+
+    <div class="splash-brand">YantraLok</div>
+    <div class="splash-tagline">YOUR JOURNEY TOWARDS DIVINE ENERGY</div>
+
+    <div class="splash-divider">
+      <span></span> 🪷 <span></span>
+    </div>
+
+    <div class="splash-loading">Welcome to a Divine Experience</div>
+    <div class="splash-progress">
+      <div class="splash-progress-fill"></div>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">✦ DIVINE COLLECTIONS • THOUGHTFULLY CURATED FOR YOU ✦</div>
+<header>
+ <div class="nav">
+  
+<div class="logo" onclick="go('home')">
+  <span style="color:#b88936">ॐ</span> YantraLok
+  <small>YOUR JOURNEY TOWARDS DIVINE ENERGY</small>
+</div>
+
+  <div class="navlinks">
+   <button onclick="go('home')">Home</button><button onclick="go('categories')">Categories</button><button onclick="go('products')">Shop</button><button onclick="go('about')">About Us</button><button onclick="go('contact')">Contact</button>
+  </div>
+  <div class="actions">
+   <button class="iconbtn" onclick="go('wishlist')">♡</button>
+   <button class="iconbtn" onclick="go('cart')">♧<span class="count" id="cartCount">0</span></button>
+   <button class="iconbtn" onclick="go('profile')">♙</button>
+  </div>
+ </div>
+ <div class="searchwrap"><input id="searchInput" placeholder="Search Rudraksha, Mala, Yantra..." onkeydown="if(event.key==='Enter')searchProducts()"></div>
+</header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><div class="hero-content"><div class="eyebrow">Welcome to YantraLok</div><h1>Bring home a little more divinity.</h1><p>Explore thoughtfully selected spiritual essentials, sacred malas, rudraksha, gemstones and yantras.</p><button class="btn" onclick="go('products')">EXPLORE COLLECTION →</button></div></div>
+ <div class="sectionhead"><div><h2>Explore Categories</h2><p>Find what speaks to your faith</p></div><button class="textbtn" onclick="go('categories')">VIEW ALL →</button></div><div class="categories" id="homeCats"></div>
+ <div class="sectionhead"><div><h2>Featured Collection</h2><p>Discover our spiritual essentials</p></div><button class="textbtn" onclick="go('products')">SHOP ALL →</button></div><div class="products" id="featured"></div>
+ <div class="benefits"><div class="benefit"><strong>✦ Carefully Selected</strong><p>Products chosen with attention to detail.</p></div><div class="benefit"><strong>♧ Easy Ordering</strong><p>A simple and convenient shopping experience.</p></div><div class="benefit"><strong>♡ Customer Support</strong><p>We are here to help with your queries.</p></div></div>
+</section>
+<section id="categories" class="screen"><h1 class="page-title">Our Categories</h1><p class="subtitle">Explore our spiritual collection</p><div class="categories" id="allCats"></div></section>
+<section id="products" class="screen"><button class="back" onclick="go('categories')">← Back</button><h1 class="page-title" id="listingTitle">Our Collection</h1><p class="subtitle">Find your favourite spiritual essentials</p><div class="toolbar"><span id="resultCount"></span><select id="sort" onchange="renderProducts()"><option value="default">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select></div><div class="products" id="productGrid"></div></section>
+<section id="detail" class="screen"><button class="back" onclick="go('products')">← Back to collection</button><div class="detail" id="detailContent"></div></section>
+<section id="cart" class="screen"><button class="back" onclick="go('home')">← Continue shopping</button><h1 class="page-title">Shopping Cart</h1><p class="subtitle">Review your selected products</p><div id="cartContent"></div></section>
+<section id="wishlist" class="screen"><button class="back" onclick="go('home')">← Back to home</button><h1 class="page-title">My Wishlist ♡</h1><p class="subtitle">Your saved favourites</p><div class="products" id="wishContent"></div></section>
+<section id="addresses" class="screen"><button class="back" onclick="go('profile')">← My Account</button><h1 class="page-title">Address Book</h1><p class="subtitle">Manage your delivery addresses</p><button class="btn gold" onclick="go('addAddress')">+ ADD NEW ADDRESS</button><div id="addressList" style="margin-top:20px"></div></section>
+<section id="addAddress" class="screen"><button class="back" onclick="go('addresses')">← Address Book</button><h1 class="page-title">Add New Address</h1><p class="subtitle">Where should we deliver your order?</p><div class="panel"><form id="addressForm">
+ <div class="field"><label>Full Name *</label><input name="name" required></div><div class="formgrid"><div class="field"><label>Mobile Number *</label><input name="phone" required pattern="[0-9]{10}" maxlength="10"></div><div class="field"><label>PIN Code *</label><input name="pin" required pattern="[0-9]{6}" maxlength="6"></div></div>
+ <div class="field"><label>House / Street / Area *</label><textarea name="street" required></textarea></div><div class="formgrid"><div class="field"><label>City *</label><input name="city" required></div><div class="field"><label>State *</label><input name="state" required></div></div><div class="field"><label>Landmark (Optional)</label><input name="landmark"></div><button class="btn full">SAVE ADDRESS</button>
+</form></div></section>
+<section id="checkout" class="screen"><button class="back" onclick="go('cart')">← Back to cart</button><h1 class="page-title">Checkout</h1><p class="subtitle">Confirm your delivery details and order</p><div class="layout"><div><div class="panel"><h3>1. Delivery Address</h3><div id="checkoutAddresses"></div><button class="btn outline" onclick="go('addAddress')">+ ADD ADDRESS</button></div><div class="panel"><h3>2. Payment Method</h3><p style="font-size:13px">Online payment integration will be enabled after secure Razorpay backend setup.</p><p class="notice">For now, you can send the order details to YantraLok on WhatsApp.</p></div></div><div class="panel"><h3>Order Summary</h3><div id="checkoutSummary"></div><button class="btn gold full" onclick="placeWhatsAppOrder()">CONTINUE ON WHATSAPP →</button><p class="notice">This sends your order request to the store. It does not collect payment or confirm a paid order.</p></div></div></section>
+<section id="profile" class="screen"><h1 class="page-title">My Account</h1><p class="subtitle">Your YantraLok account</p><div class="profiletop"><div class="avatar" id="avatar">Y</div><div><h3 id="profileName">Welcome Guest</h3><p id="profilePhone" style="font-size:12px;color:var(--muted)">Manage your account</p></div></div><div class="panel">
+ <button class="menurow" onclick="go('editProfile')">♙ &nbsp; Edit Profile <span>→</span></button><button class="menurow" onclick="go('addresses')">⌖ &nbsp; Address Book <span>→</span></button><button class="menurow" onclick="go('orders')">▤ &nbsp; My Orders <span>→</span></button><button class="menurow" onclick="go('wishlist')">♡ &nbsp; My Wishlist <span>→</span></button><button class="menurow" onclick="go('about')">✦ &nbsp; About YantraLok <span>→</span></button><button class="menurow" onclick="go('contact')">☏ &nbsp; Contact Us <span>→</span></button><button class="menurow" onclick="go('feedback')">☆ &nbsp; Feedback <span>→</span></button>
+</div></section>
+<section id="editProfile" class="screen"><button class="back" onclick="go('profile')">← My Account</button><h1 class="page-title">Edit Profile</h1><div class="panel"><form id="profileForm"><div class="field"><label>Full Name</label><input name="name" id="editName" required></div><div class="field"><label>Mobile Number</label><input name="phone" id="editPhone" maxlength="10" pattern="[0-9]{10}"></div><div class="field"><label>Email (Optional)</label><input name="email" id="editEmail" type="email"></div><button class="btn">SAVE CHANGES</button></form></div></section>
+<section id="orders" class="screen"><button class="back" onclick="go('profile')">← My Account</button><h1 class="page-title">My Orders</h1><p class="subtitle">Orders requested from this browser</p><div id="orderNotification" class="order-notification">
+  <strong>🔔 Order Update</strong>
+  <span id="orderNotificationText"></span>
+</div>
+
+<div id="ordersList"></div></div></section>
+<section id="orderDetail" class="screen"><button class="back" onclick="go('orders')">← My Orders</button><h1 class="page-title">Order Details</h1><div id="orderDetailContent"></div></section>
+
+<section id="about" class="screen">
+  <h1 class="page-title">हमारे बारे में</h1>
+  <p class="subtitle">आध्यात्मिकता से जुड़ने का एक सरल प्रयास</p>
+
+  <div class="panel" style="padding:30px">
+    <div style="text-align:center;margin-bottom:25px">
+      <div style="font-size:45px;color:#b88936">ॐ</div>
+      <h2 style="font:32px 'Playfair Display';color:#82512c">
+        YantraLok में आपका स्वागत है
+      </h2>
+      <p style="font-size:12px;color:var(--gold);margin-top:8px">
+        परंपरा और आध्यात्मिकता का संगम
+      </p>
+    </div>
+
+    <h3>हमारी पहचान</h3>
+    <p style="font-size:14px;line-height:2;color:var(--muted)">
+      YantraLok एक ऑनलाइन आध्यात्मिक शॉपिंग प्लेटफॉर्म है,
+      जिसका उद्देश्य पारंपरिक आध्यात्मिक उत्पादों और उनसे जुड़ी
+      जानकारी को लोगों तक आसानी से पहुँचाना है।
+    </p>
+
+    <h3 style="margin-top:25px">हम क्या उपलब्ध कराते हैं?</h3>
+    <p style="font-size:14px;line-height:2;color:var(--muted)">
+      हमारे यहाँ रुद्राक्ष, आध्यात्मिक मालाएँ, ब्रेसलेट,
+      राशि रत्न और पूजन यंत्र जैसे उत्पाद उपलब्ध हैं।
+    </p>
+
+    <h3 style="margin-top:25px">हमारी सोच</h3>
+    <p style="font-size:14px;line-height:2;color:var(--muted)">
+      हमारा मानना है कि किसी भी आध्यात्मिक वस्तु को अपनाने
+      से पहले उसके बारे में सही जानकारी होना आवश्यक है।
+      इसलिए हमारा प्रयास केवल उत्पाद उपलब्ध कराना नहीं,
+      बल्कि उनसे जुड़ी पारंपरिक मान्यताओं और धार्मिक
+      जानकारियों को भी आप तक पहुँचाना है।
+    </p>
+
+    <h3 style="margin-top:25px">हमारा उद्देश्य</h3>
+    <p style="font-size:14px;line-height:2;color:var(--muted)">
+      हम एक ऐसा ऑनलाइन अनुभव बनाना चाहते हैं जहाँ ग्राहक
+      आसानी से अपनी पसंद के आध्यात्मिक उत्पाद खोज सकें,
+      उनके बारे में जान सकें और सुविधाजनक तरीके से खरीद सकें।
+    </p>
+
+    <div style="text-align:center;margin-top:30px;padding:20px;background:#f8efdf;border-radius:12px">
+      <h3 style="color:#82512c">YantraLok परिवार की ओर से धन्यवाद 🙏</h3>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">
+        आपकी आस्था और विश्वास ही हमारी प्रेरणा है।
+      </p>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="screen"><h1 class="page-title">Contact Us</h1><p class="subtitle">We would love to hear from you</p><div class="panel"><h3>Get in touch</h3><p style="font-size:13px;color:var(--muted);line-height:2">For product enquiries, orders and support, contact our team.</p><p style="margin-top:15px;font-size:13px">WhatsApp / Mobile: <strong id="contactPhone">9928849919</strong></p><button class="btn gold full" onclick="contactWhatsApp()">CHAT ON WHATSAPP</button><div style="margin-top:20px"><h3>Follow YantraLok</h3><div id="socialLinks" style="display:flex;gap:15px;flex-wrap:wrap;font-size:13px"></div><p id="businessAddress" class="notice"></p></div></div></section>
+<section id="feedback" class="screen"><button class="back" onclick="go('profile')">← My Account</button><h1 class="page-title">Share Feedback</h1><p class="subtitle">Your feedback helps us improve</p><div class="panel"><form id="feedbackForm"><div class="field"><label>Your Name</label><input name="name" required></div><div class="field"><label>Your Feedback</label><textarea name="message" required></textarea></div><button class="btn">SUBMIT FEEDBACK</button></form></div></section>
+</main>
+<nav class="mobilebar"><button onclick="go('home')"><span>⌂</span>Home</button><button onclick="go('categories')"><span>▦</span>Categories</button><button onclick="go('wishlist')"><span>♡</span>Wishlist</button><button onclick="go('cart')"><span>♧</span>Cart</button><button onclick="go('profile')"><span>♙</span>Account</button></nav>
+<footer><div class="footerinner"><div><h3>YantraLok</h3><p>Explore spiritual essentials with a simple and thoughtful shopping experience.</p></div><div><h4>Quick Links</h4><button onclick="go('home')">Home</button><button onclick="go('products')">Shop</button><button onclick="go('about')">About Us</button></div><div><h4>Customer Care</h4><button onclick="go('contact')">Contact Us</button><button onclick="go('orders')">My Orders</button><button onclick="go('feedback')">Feedback</button></div></div><p style="text-align:center;margin-top:30px;border-top:1px solid #594432;padding-top:18px">© 2026 YantraLok. All rights reserved.</p></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ===================== CONFIG =====================
+   This is the public publishable key. Keep database RLS enabled.
+   Do not put a Supabase service-role/secret key in this file.
+==================================================== */
+const YL_SUPABASE_URL = "https://cxsqecbbtujpmvddsdmm.supabase.co";
+const YL_SUPABASE_KEY = "sb_publishable_a4aXPHsk4bQiaN_V_VWjNQ_Ylyc37ug";
+const ylClient = window.supabase.createClient(YL_SUPABASE_URL, YL_SUPABASE_KEY);
+
+const BUSINESS_PHONE_FALLBACK = "919928849919";
+const CATEGORY_DATA = [
+  {
+    name: "Rudraksha",
+    emoji: "📿",
+    
+  },
+  {
+    name: "Mala",
+    emoji: "🪷",
+    
+  },
+  {
+    name: "Bracelet",
+    emoji: "🟤",
+   
+  },
+  {
+    name: "Rashi Ratna",
+    emoji: "💎",
+    
+  },
+  {
+    name: "Yantra",
+    emoji: "🔱",
+    
+  }
+];
+const STORAGE = {cart:"yl_cart",wishlist:"yl_wishlist",addresses:"yl_addresses",orders:"yl_orders",profile:"yl_profile"};
+let products = [];
+let cart = readStore(STORAGE.cart,[]);
+let wishlist = readStore(STORAGE.wishlist,[]);
+let addresses = readStore(STORAGE.addresses,[]);
+let orders = readStore(STORAGE.orders,[]);
+let profile = readStore(STORAGE.profile,{name:"",phone:"",email:""});
+let currentCategory = "All";
+let currentProduct = null;
+let directCheckout = null;
+let selectedAddress = 0;
+let storeSettings = {phone:BUSINESS_PHONE_FALLBACK,instagram:"",facebook:"",youtube:"",address:""};
+let chargeSettings = {deliveryFee:0,deliveryDiscount:0,deliveryEnabled:false,packingFee:0,packingDiscount:0,packingEnabled:false};
+
+function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch(e){return fallback}}
+function saveStore(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function saveAll(){saveStore(STORAGE.cart,cart);saveStore(STORAGE.wishlist,wishlist);saveStore(STORAGE.addresses,addresses);saveStore(STORAGE.orders,orders);saveStore(STORAGE.profile,profile);updateCounts()}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function safeText(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function toast(message){const el=document.createElement("div");el.className="toast";el.textContent=message;document.body.appendChild(el);setTimeout(()=>el.remove(),2500)}
+function go(id){
+ const page=document.getElementById(id);
+ if(!page){console.warn("Page not found:",id);return}
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ page.classList.add("active");
+ history.pushState({page:id},"","#"+id);
+ renderPage(id);
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function showPageFromHash(){
+ const id=location.hash.replace("#","")||"home";
+ const page=document.getElementById(id)?"#"+id:"#home";
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.querySelector(page).classList.add("active");
+ renderPage(page.slice(1));
+}
+window.addEventListener("popstate",showPageFromHash);
+
+function normalizeProduct(row){
+ const original = Number(row.price)||0;
+ const discountType = row.discount_type==="fixed"?"fixed":"percent";
+ const discount = Number(row.discount_value)||0;
+ const amountOff = discountType==="fixed"?discount:original*discount/100;
+ const final = Math.max(0,original-Math.min(original,amountOff));
+
+ const imageUrls = Array.isArray(row.image_urls)
+  ? row.image_urls.filter(url=>typeof url==="string"&&url.trim())
+  : [];
+
+ const images = imageUrls.length
+  ? imageUrls
+  : (row.image_url?[row.image_url]:[]);
+
+ return {
+  id:row.id,
+  name:row.name||"Unnamed product",
+  category:row.category||"Other",
+  price:original,
+  old:original,
+  discountType,
+  discount,
+  finalPrice:final,
+  image:images[0]||"",
+  images:images,
+  description:row.description||"",
+  stock:Number(row.stock)||0
+ };
+}
+async function loadProducts(){
+ const grid=document.getElementById("productGrid");
+ if(grid)grid.innerHTML='<div class="empty"><div class="emoji">🪷</div><h3>Loading collection...</h3><p>Please wait while we fetch products.</p></div>';
+ try{
+  const {data,error}=await ylClient.from("products").select("*").eq("is_active",true).order("created_at",{ascending:false});
+  if(error)throw error;
+  products=(data||[]).map(normalizeProduct);
+  renderHome();renderProducts();
+  if(!products.length)toast("Products abhi admin panel se add nahi hue hain.");
+ }catch(err){
+  console.error("Product loading error:",err);
+  products=[];
+  renderHome();renderProducts();
+  toast("Products load nahi hue. Supabase table permissions check karein.");
+ }
+}
+function categoryHTML(c){
+  return `
+    <button class="cat" onclick="filterCategory('${c.name}')">
+      <img
+        class="cat-image"
+        src="${safeText(c.image)}"
+        alt="${safeText(c.name)}"
+        loading="lazy"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+      >
+      <div class="emoji" style="display:none">${c.emoji}</div>
+      <strong>${safeText(c.name)}</strong>
+    </button>
+  `;
+}
+function productHTML(p){
+ const hasDiscount=p.finalPrice<p.price;
+ const id=String(p.id).replace(/'/g,"");
+ const image=p.image
+  ? `<img src="${safeText(p.image)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.style.display='none'">`
+  : p.category==="Rudraksha"?"📿":p.category==="Mala"?"🪷":p.category==="Bracelet"?"🟤":p.category==="Rashi Ratna"?"💎":"🔱";
+
+ return `
+ <article class="product">
+   <button class="heart" onclick="toggleWish('${id}')">
+     ${wishlist.some(x=>String(x)===String(p.id))?"♥":"♡"}
+   </button>
+
+   <div onclick="openProduct('${id}')" style="cursor:pointer">
+     <div class="product-img">${image}</div>
+     <div class="product-info">
+       <small>${safeText(p.category)}</small>
+       <h3>${safeText(p.name)}</h3>
+       <span class="price">${money(p.finalPrice)}</span>
+       ${hasDiscount?`<span class="oldprice">${money(p.price)}</span>`:""}
+       ${hasDiscount?`<div style="font-size:10px;color:var(--green);margin-top:4px">You save ${money(p.price-p.finalPrice)}</div>`:""}
+     </div>
+   </div>
+
+   <div style="padding:0 10px 12px">
+     <div class="product-actions">
+       <button class="addbtn" onclick="addCart('${id}')">
+         ADD TO CART
+       </button>
+       <button class="buybtn" onclick="buyNow('${id}')">
+         BUY NOW
+       </button>
+     </div>
+   </div>
+ </article>`;
+}
+function renderHome(){
+ document.getElementById("homeCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
+ document.getElementById("allCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
+ document.getElementById("featured").innerHTML=products.length?products.slice(0,4).map(productHTML).join():emptyHTML("Products coming soon","Our spiritual collection will appear here shortly.");
+}
+function filterCategory(name){currentCategory=name;document.getElementById("listingTitle").textContent=name;go("products")}
+function renderProducts(){
+ const q=(document.getElementById("searchInput")?.value||"").trim().toLowerCase();
+ let list=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));
+ const sort=document.getElementById("sort")?.value||"default";
+ if(sort==="low")list.sort((a,b)=>a.finalPrice-b.finalPrice);
+ if(sort==="high")list.sort((a,b)=>b.finalPrice-a.finalPrice);
+ document.getElementById("resultCount").textContent=list.length+" products";
+ document.getElementById("productGrid").innerHTML=list.length?list.map(productHTML).join(""):emptyHTML("No products found","Try another search or category.");
+}
+function searchProducts(){currentCategory="All";document.getElementById("listingTitle").textContent="Search Results";go("products")}
+function openProduct(id){
+ currentProduct=products.find(p=>String(p.id)===String(id));
+ if(!currentProduct)return;
+
+ const p=currentProduct;
+ const idValue=String(p.id).replace(/'/g,"");
+ const hasDiscount=p.finalPrice<p.price;
+
+ const images=p.images?.length?p.images:(p.image?[p.image]:[]);
+
+ const mainImage=images.length
+  ? `<img id="mainProductImage" src="${safeText(images[0])}" alt="${safeText(p.name)}">`
+  : "📿";
+
+ const thumbnails=images.length>1
+  ? `<div class="detail-thumbs">
+      ${images.map((url,index)=>`
+        <button class="detail-thumb ${index===0?"active":""}"
+          onclick="changeProductPhoto('${index}')">
+          <img src="${safeText(url)}" alt="Product photo ${index+1}">
+        </button>
+      `).join("")}
+     </div>`
+  : "";
+
+ document.getElementById("detailContent").innerHTML=`
+   <div class="detail-gallery">
+     <div class="detail-image">${mainImage}</div>
+     ${thumbnails}
+   </div>
+
+   <div class="detail-info">
+     <small style="color:var(--gold)">${safeText(p.category)}</small>
+     <h1>${safeText(p.name)}</h1>
+
+     <span class="price">${money(p.finalPrice)}</span>
+     ${hasDiscount?` <span class="oldprice">${money(p.price)}</span>`:""}
+
+     ${hasDiscount?`<p style="color:var(--green);margin:6px 0">You save ${money(p.price-p.finalPrice)}</p>`:""}
+
+     <p>${safeText(p.description||"Product details will be updated soon.")}</p>
+
+     <p style="font-size:12px">
+       Availability: ${p.stock>0?"In stock":"Contact us to confirm availability"}
+     </p>
+
+     <div class="qty">
+       <button onclick="changeDetailQty(-1)">−</button>
+       <strong id="detailQty">1</strong>
+       <button onclick="changeDetailQty(1)">+</button>
+     </div>
+
+     <button class="btn gold" onclick="addCart('${idValue}',Number(document.getElementById('detailQty').textContent));go('cart')">
+       ADD TO CART
+     </button>
+
+     <button class="btn dark" style="margin-left:6px" onclick="buyNow('${idValue}',Number(document.getElementById('detailQty').textContent))">
+       BUY NOW →
+     </button>
+
+     <button class="btn outline" style="margin-top:12px" onclick="toggleWish('${idValue}')">
+       ♡ SAVE TO WISHLIST
+     </button>
+
+     <p>✓ Customer support available<br>✓ Order details confirmed by our team</p>
+   </div>`;
+
+ go("detail");
+}
+function changeProductPhoto(index){
+ const p=currentProduct;
+ if(!p)return;
+
+ const images=p.images?.length?p.images:(p.image?[p.image]:[]);
+ const url=images[Number(index)];
+
+ if(!url)return;
+
+ const main=document.getElementById("mainProductImage");
+ if(main)main.src=url;
+
+ document.querySelectorAll(".detail-thumb").forEach((thumb,i)=>{
+   thumb.classList.toggle("active",i===Number(index));
+ });
+}
+function changeDetailQty(n){const el=document.getElementById("detailQty");el.textContent=Math.max(1,Number(el.textContent)+n)}
+function addCart(id,qty=1){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const found=cart.find(x=>String(x.id)===String(id));
+ if(found)found.qty+=qty;else cart.push({id:p.id,qty});
+ saveAll();toast("Added to your cart!");
+}
+function toggleWish(id){
+ const exists=wishlist.some(x=>String(x)===String(id));
+ wishlist=exists?wishlist.filter(x=>String(x)!==String(id)):[...wishlist,id];
+ saveAll();toast(exists?"Removed from wishlist":"Added to wishlist");
+ if(document.getElementById("wishlist").classList.contains("active"))renderWishlist();
+ renderHome();renderProducts();
+}
+function emptyHTML(title,msg){return `<div class="empty"><div class="emoji">🪷</div><h3>${safeText(title)}</h3><p>${safeText(msg)}</p><button class="btn" onclick="go('products')">EXPLORE PRODUCTS</button></div>`}
+function updateCounts(){document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+(Number(x.qty)||0),0)}
+function cartItems(){return cart.map(x=>({line:x,product:products.find(p=>String(p.id)===String(x.id))})).filter(x=>x.product)}
+function checkoutItems(){
+ const source=directCheckout||cart;
+
+ return source.map(x=>({
+   line:x,
+   product:products.find(p=>String(p.id)===String(x.id))
+ })).filter(x=>x.product);
+}
+
+function checkoutSubtotal(){
+ return checkoutItems().reduce(
+   (sum,x)=>sum+x.product.finalPrice*x.line.qty,0
+ );
+}
+
+function buyNow(id,qty=1){
+ const p=products.find(x=>String(x.id)===String(id));
+
+ if(!p){
+   toast("Product not found");
+   return;
+ }
+
+ directCheckout=[{
+   id:p.id,
+   qty:Math.max(1,Number(qty)||1)
+ }];
+
+ go("checkout");
+}
+function cartSubtotal(){return cartItems().reduce((s,x)=>s+x.product.finalPrice*x.line.qty,0)}
+function renderCart(){
+ const el=document.getElementById("cartContent"),items=cartItems();
+ if(!items.length){el.innerHTML=emptyHTML("Your cart is empty","Explore our collection and add something special.");return}
+ el.innerHTML=`<div class="layout"><div class="panel">${items.map(({line,product:p})=>`<div class="cartitem"><div class="cartpic">${p.image?`<img src="${safeText(p.image)}" alt="">`:"📿"}</div><div><h4>${safeText(p.name)}</h4><p>${money(p.finalPrice)} each</p><div class="qty" style="margin:8px 0"><button onclick="cartQty('${String(p.id).replace(/'/g,"")}',-1)">−</button><strong>${line.qty}</strong><button onclick="cartQty('${String(p.id).replace(/'/g,"")}',1)">+</button></div></div><button class="remove" onclick="removeCart('${String(p.id).replace(/'/g,"")}')">Remove</button></div>`).join("")}</div><div class="panel"><h3>Price Details</h3><div class="summaryline"><span>Subtotal</span><strong>${money(cartSubtotal())}</strong></div><div class="summaryline"><span>Delivery</span><strong>Calculated by store</strong></div><div class="summaryline total"><span>Product total</span><strong>${money(cartSubtotal())}</strong></div><button class="btn gold full" onclick="directCheckout=null;go('checkout')">PROCEED TO CHECKOUT →</button></div></div>`;
+}
+function cartQty(id,n){const x=cart.find(x=>String(x.id)===String(id));if(!x)return;x.qty+=n;if(x.qty<=0)cart=cart.filter(a=>String(a.id)!==String(id));saveAll();renderCart()}
+function removeCart(id){cart=cart.filter(x=>String(x.id)!==String(id));saveAll();renderCart()}
+function renderWishlist(){const list=products.filter(p=>wishlist.some(x=>String(x)===String(p.id)));document.getElementById("wishContent").innerHTML=list.length?list.map(productHTML).join(""):emptyHTML("Your wishlist is empty","Save products you love for later.")}
+function renderAddresses(){
+ document.getElementById("addressList").innerHTML=addresses.length?addresses.map((a,i)=>`<div class="addresscard"><strong>${safeText(a.name)}</strong> <small>• ${safeText(a.phone)}</small><p>${safeText(a.street)}, ${safeText(a.city)}, ${safeText(a.state)} - ${safeText(a.pin)}${a.landmark?", "+safeText(a.landmark):""}</p><button class="textbtn" onclick="deleteAddress(${i})">REMOVE</button></div>`).join(""):emptyHTML("No saved addresses","Add your first delivery address.");
+}
+function deleteAddress(i){addresses.splice(i,1);saveAll();renderAddresses();toast("Address removed")}
+document.getElementById("addressForm").addEventListener("submit",e=>{e.preventDefault();addresses.push(Object.fromEntries(new FormData(e.target)));saveAll();e.target.reset();toast("Address saved");go("addresses")});
+function getChargeSettings(){
+ try{const saved=JSON.parse(localStorage.getItem("yantralok_admin_demo_v1")||"{}");if(saved.settings)chargeSettings={...chargeSettings,...saved.settings};if(saved.website)storeSettings={...storeSettings,...saved.website}}catch(e){}
+}
+function calcCharges(){
+ const deliverySaving=chargeSettings.deliveryEnabled?Math.min(Number(chargeSettings.deliveryFee)||0,Number(chargeSettings.deliveryDiscount)||0):0;
+ const packingSaving=chargeSettings.packingEnabled?Math.min(Number(chargeSettings.packingFee)||0,Number(chargeSettings.packingDiscount)||0):0;
+ return {delivery:Math.max(0,(Number(chargeSettings.deliveryFee)||0)-deliverySaving),packing:Math.max(0,(Number(chargeSettings.packingFee)||0)-packingSaving)};
+}
+function renderCheckout(){
+ const items=checkoutItems();
+
+ if(!items.length){
+   toast("Please select a product first");
+   go("products");
+   return;
+ }
+
+ document.getElementById("checkoutAddresses").innerHTML=
+ addresses.length
+ ? addresses.map((a,i)=>`
+   <div class="addresscard ${selectedAddress===i?"selected":""}" onclick="selectAddress(${i})">
+     <label style="display:flex;gap:9px;cursor:pointer">
+       <input type="radio" name="delivery" ${selectedAddress===i?"checked":""}>
+       <span>
+         <strong>${safeText(a.name)}</strong>
+         <p>${safeText(a.street)}, ${safeText(a.city)}, ${safeText(a.state)} - ${safeText(a.pin)}<br>
+         Mobile: ${safeText(a.phone)}</p>
+       </span>
+     </label>
+   </div>
+ `).join("")
+ : "<p class='notice'>No address added yet. Please add a delivery address.</p>";
+
+ const charges=calcCharges();
+ const sub=checkoutSubtotal();
+ const total=sub+charges.delivery+charges.packing;
+
+ document.getElementById("checkoutSummary").innerHTML=
+ items.map(({line,product:p})=>`
+   <div class="summaryline">
+     <span>${safeText(p.name)} × ${line.qty}</span>
+     <strong>${money(p.finalPrice*line.qty)}</strong>
+   </div>
+ `).join("")+
+ `
+ <div class="summaryline">
+   <span>Subtotal</span><strong>${money(sub)}</strong>
+ </div>
+ <div class="summaryline">
+   <span>Delivery</span><strong>${money(charges.delivery)}</strong>
+ </div>
+ <div class="summaryline">
+   <span>Packing</span><strong>${money(charges.packing)}</strong>
+ </div>
+ <div class="summaryline total">
+   <span>Total</span><strong>${money(total)}</strong>
+ </div>
+ <p class="notice">Taxes are included in product prices where applicable. Confirm final charges with the store.</p>`;
+}
+function selectAddress(i){selectedAddress=i;renderCheckout()}
+
+
+
+async function placeWhatsAppOrder(){
+
+  const items = checkoutItems();
+
+  if(!items.length){
+    toast("Please select a product first");
+    return;
+  }
+
+  if(!addresses.length){
+    toast("Please add a delivery address");
+    go("addAddress");
+    return;
+  }
+
+  const a = addresses[selectedAddress] || addresses[0];
+
+  if(!a){
+    toast("Please select a delivery address");
+    return;
+  }
+
+  const charges = calcCharges();
+  const subtotal = checkoutSubtotal();
+  const total = subtotal + charges.delivery + charges.packing;
+
+  const phone = (storeSettings.phone || BUSINESS_PHONE_FALLBACK).replace(/\D/g,"");
+
+  if(!phone || phone.length < 12){
+    toast("Admin settings mein valid WhatsApp number add karein");
+    return;
+  }
+
+  // Unique Order ID
+  const orderNumber = "YL" + Date.now().toString().slice(-8);
+
+  // Products
+  const orderItems = items.map(({line,product:p}) => ({
+    id: p.id,
+    name: p.name,
+    price: p.finalPrice,
+    qty: line.qty
+  }));
+
+  // Save order to Supabase
+  try{
+
+    const {data,error} = await ylClient
+      .from('orders')
+      .insert({
+        order_number: orderNumber,
+        customer_name: a.name,
+        customer_phone: a.phone,
+        address: a,
+        items: orderItems,
+        subtotal: subtotal,
+        delivery_charge: charges.delivery,
+        packing_charge: charges.packing,
+        total: total,
+        status: "Order Placed"
+      })
+     
+    if(error) throw error;
+
+    // Save local order too
+    const order = {
+      id: orderNumber,
+      date: new Date().toLocaleString("en-IN"),
+      items: orderItems,
+      total: total,
+      address: a,
+      status: "Order Placed"
+    };
+
+    orders.push(order);
+    saveAll();
+
+    // WhatsApp message
+    const lines = items.map(({line,product:p}) =>
+      `${p.name} x ${line.qty} = ${money(p.finalPrice * line.qty)}`
+    );
+
+    const message = `Namaste YantraLok,
+Order Request: ${orderNumber}
+
+${lines.join("\n")}
+
+Subtotal: ${money(subtotal)}
+Delivery: ${money(charges.delivery)}
+Packing: ${money(charges.packing)}
+Total: ${money(total)}
+
+Delivery Address:
+${a.name}, ${a.phone}
+${a.street}, ${a.city}, ${a.state} - ${a.pin}
+
+Kripya payment aur order confirmation ke liye guide karein.`;
+
+    window.open(
+      `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+      "_blank"
+    );
+
+    directCheckout = null;
+    toast("Order successfully saved!");
+
+  }catch(error){
+
+    console.error("Order Error:",error);
+    toast("Order save nahi hua: " + error.message);
+
+  }
+
+}
+
+function renderProfile(){document.getElementById("profileName").textContent=profile.name||"Welcome Guest";document.getElementById("profilePhone").textContent=profile.phone||"Manage your account";document.getElementById("avatar").textContent=(profile.name||"Y").charAt(0).toUpperCase()}
+function fillProfile(){document.getElementById("editName").value=profile.name||"";document.getElementById("editPhone").value=profile.phone||"";document.getElementById("editEmail").value=profile.email||""}
+document.getElementById("profileForm").addEventListener("submit",e=>{e.preventDefault();profile=Object.fromEntries(new FormData(e.target));saveAll();renderProfile();toast("Profile updated");go("profile")});
+function renderOrders(){
+
+  const list = document.getElementById("ordersList");
+
+  list.innerHTML = orders.length
+    ? orders.slice().reverse().map(o => `
+      <div class="order">
+
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <strong>Order #${safeText(o.id)}</strong>
+          <span class="status">${safeText(o.status)}</span>
+        </div>
+
+        <p style="font-size:11px;color:var(--muted);margin:8px 0">
+          ${safeText(o.date)}
+        </p>
+
+        <p style="font-size:13px">
+          ${o.items.map(x => safeText(x.name)+" × "+x.qty).join(", ")}
+        </p>
+
+        <div style="display:flex;justify-content:space-between;margin-top:13px">
+          <strong>${money(o.total)}</strong>
+          <button class="textbtn" onclick="showOrder('${String(o.id).replace(/'/g,"")}')">
+            VIEW DETAILS →
+          </button>
+        </div>
+
+      </div>
+    `).join("")
+    : emptyHTML("No orders yet","Your orders from this browser will appear here.");
+
+  // Check latest status from Supabase
+  refreshCustomerOrderStatuses();
+}
+async function refreshCustomerOrderStatuses(){
+
+  if(!orders.length) return;
+
+  let notificationMessages = [];
+
+  for(const order of orders){
+
+    const customerPhone = order.address?.phone;
+
+    if(!order.id || !customerPhone) continue;
+
+    try{
+
+      const {data,error} = await ylClient.rpc(
+        "get_customer_order_status",
+        {
+          p_order_number: order.id,
+          p_customer_phone: customerPhone
+        }
+      );
+
+      if(error) throw error;
+
+      if(!data || !data.length) continue;
+
+      const latestStatus = data[0].status;
+
+      if(latestStatus && latestStatus !== order.status){
+
+        notificationMessages.push(
+          `Order #${order.id}: ${order.status} → ${latestStatus}`
+        );
+
+        order.status = latestStatus;
+      }
+
+    }catch(error){
+
+      console.error("Order status check error:",error);
+
+    }
+  }
+
+  if(notificationMessages.length){
+
+    saveAll();
+
+    const notification = document.getElementById("orderNotification");
+    const notificationText = document.getElementById("orderNotificationText");
+
+    if(notification && notificationText){
+
+      notificationText.textContent = notificationMessages.join(" | ");
+      notification.classList.add("show");
+    }
+
+    toast("🔔 Your order status has been updated!");
+
+    // Refresh order cards with latest status
+    const list = document.getElementById("ordersList");
+
+    if(list && document.getElementById("orders").classList.contains("active")){
+      list.innerHTML = orders.slice().reverse().map(o => `
+        <div class="order">
+          <div style="display:flex;justify-content:space-between;gap:10px">
+            <strong>Order #${safeText(o.id)}</strong>
+            <span class="status">${safeText(o.status)}</span>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin:8px 0">${safeText(o.date)}</p>
+          <p style="font-size:13px">${o.items.map(x=>safeText(x.name)+" × "+x.qty).join(", ")}</p>
+          <div style="display:flex;justify-content:space-between;margin-top:13px">
+            <strong>${money(o.total)}</strong>
+            <button class="textbtn" onclick="showOrder('${String(o.id).replace(/'/g,"")}')">VIEW DETAILS →</button>
+          </div>
+        </div>
+      `).join("");
+    }
+  }
+}
+function showOrder(id){const o=orders.find(x=>String(x.id)===String(id));if(!o)return;document.getElementById("orderDetailContent").innerHTML=`<div class="panel"><h3>Order #${safeText(o.id)}</h3><p class="notice">${safeText(o.date)} • ${safeText(o.status)}</p>${o.items.map(x=>`<div class="summaryline"><span>${safeText(x.name)} × ${x.qty}</span><strong>${money(x.price*x.qty)}</strong></div>`).join("")}<div class="summaryline total"><span>Total</span><strong>${money(o.total)}</strong></div><h3 style="margin-top:20px">Delivery Address</h3><p class="notice">${safeText(o.address.name)}<br>${safeText(o.address.street)}, ${safeText(o.address.city)}, ${safeText(o.address.state)} - ${safeText(o.address.pin)}<br>${safeText(o.address.phone)}</p></div>`;go("orderDetail")}
+function contactWhatsApp(){
+  const phone=(storeSettings.phone||BUSINESS_PHONE_FALLBACK).replace(/\D/g,"");
+
+  if(!phone || phone.length < 12){
+    toast("Please add a valid WhatsApp number");
+    return;
+  }
+
+  window.open("https://wa.me/"+phone,"_blank");
+}
+function renderWebsiteSettings(){
+
+ document.getElementById("contactPhone").textContent=
+ storeSettings.phone||"Add business number in admin settings";
+
+ document.getElementById("businessAddress").textContent=
+ storeSettings.address||"";
+
+ const instagramURL =
+ storeSettings.instagram || "https://www.instagram.com/yantralok.store/";
+
+ const youtubeURL =
+ storeSettings.youtube || "https://www.youtube.com/@yantralok.store000";
+
+ document.getElementById("socialLinks").innerHTML = `
+
+   <a href="${safeText(instagramURL)}"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="
+        display:flex;
+        align-items:center;
+        gap:9px;
+        padding:12px 18px;
+        border-radius:10px;
+        background:#fff0f3;
+        color:#d62976;
+        text-decoration:none;
+        font-weight:700;
+        border:1px solid #f4cbd9;
+      ">
+      <span style="font-size:21px">📸</span>
+      Instagram
+   </a>
+
+   <a href="${safeText(youtubeURL)}"
+      target="_blank"
+      rel="noopener noreferrer"
+      style="
+        display:flex;
+        align-items:center;
+        gap:9px;
+        padding:12px 18px;
+        border-radius:10px;
+        background:#fff0f0;
+        color:#e00000;
+        text-decoration:none;
+        font-weight:700;
+        border:1px solid #f2cccc;
+      ">
+      <span style="font-size:21px">▶</span>
+      YouTube
+   </a>
+
+ `;
+}
+document.getElementById("feedbackForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  const data=Object.fromEntries(new FormData(e.target));
+
+  let phone=String(storeSettings.phone||BUSINESS_PHONE_FALLBACK).replace(/\D/g,"");
+
+  // Agar 10 digit number hai toh India country code add karo
+  if(phone.length===10){
+    phone="91"+phone;
+  }
+
+  if(phone.length<12){
+    toast("Please check the business WhatsApp number");
+    return;
+  }
+
+  const msg=encodeURIComponent(
+    `YantraLok Feedback\nName: ${data.name}\nFeedback: ${data.message}`
+  );
+
+  window.open(`https://wa.me/${phone}?text=${msg}`,"_blank");
+
+  e.target.reset();
+});
+function renderPage(id){if(id==="cart")renderCart();if(id==="wishlist")renderWishlist();if(id==="addresses")renderAddresses();if(id==="checkout")renderCheckout();if(id==="orders")renderOrders();if(id==="profile")renderProfile();if(id==="editProfile")fillProfile();if(id==="products")renderProducts();if(id==="contact")renderWebsiteSettings()}
+// LOAD HOME COVER PHOTO
+
+async function loadCoverPhoto(){
+
+  const coverURL =
+    YL_SUPABASE_URL +
+    '/storage/v1/object/public/product-images/site-cover/home-cover';
+
+  const hero = document.querySelector('.hero');
+
+  if(!hero) return;
+
+  const imageURL = coverURL + '?v=' + Date.now();
+
+  const img = new Image();
+
+  img.onload = function(){
+
+    hero.style.backgroundImage =
+      `linear-gradient(90deg, rgba(35,22,14,.88), rgba(35,22,14,.25)), url("${imageURL}")`;
+
+    hero.style.backgroundSize = 'cover';
+    hero.style.backgroundPosition = 'center';
+
+  };
+
+  img.src = imageURL;
+
+}
+function init(){
+ updateCounts();renderHome();renderProducts();renderProfile();getChargeSettings()
+ loadCoverPhoto();
+ ;renderWebsiteSettings();
+ const initial=location.hash.replace("#","");if(initial&&document.getElementById(initial))showPageFromHash();
+}
+init();
+loadProducts();
+// Check order updates every 30 seconds
+setInterval(() => {
+
+  if(document.getElementById("orders").classList.contains("active")){
+    refreshCustomerOrderStatuses();
+  }
+
+}, 30000);
+
+// YantraLok Splash Screen
+window.addEventListener("load", function () {
+    setTimeout(function () {
+        const splash = document.getElementById("ylSplash");
+
+        if (splash) {
+            splash.classList.add("hide");
+
+            setTimeout(function () {
+                splash.style.display = "none";
+            }, 650);
+        }
+    }, 1800);
+});
+</script>
+</body>
+</html>
