@@ -1361,62 +1361,40 @@ function contactWhatsApp(){
 
   window.open("https://wa.me/"+phone,"_blank");
 }
+
 function renderWebsiteSettings(){
 
- document.getElementById("contactPhone").textContent=
- storeSettings.phone||"Add business number in admin settings";
+ const phoneEl = document.getElementById("contactPhone");
+ const addressEl = document.getElementById("businessAddress");
+ const socialEl = document.getElementById("socialLinks");
 
- document.getElementById("businessAddress").textContent=
- storeSettings.address||"";
+ if(phoneEl){
+   phoneEl.textContent =
+     storeSettings.phone || "9928849919";
+ }
 
- const instagramURL =
- storeSettings.instagram || "https://www.instagram.com/yantralok.store/";
+ if(addressEl){
+   addressEl.textContent =
+     storeSettings.address || "";
+ }
 
- const youtubeURL =
- storeSettings.youtube || "https://www.youtube.com/@yantralok.store000";
+ if(socialEl){
+   const links = [
+     ["Instagram", storeSettings.instagram],
+     ["Facebook", storeSettings.facebook],
+     ["YouTube", storeSettings.youtube]
+   ];
 
- document.getElementById("socialLinks").innerHTML = `
+   socialEl.innerHTML =
+     links
+       .filter(x => x[1])
+       .map(x => `<a href="${safeText(x[1])}" target="_blank" rel="noopener" style="color:var(--orange)">${x[0]}</a>`)
+       .join("") || "Social links coming soon";
+ }
 
-   <a href="${safeText(instagramURL)}"
-      target="_blank"
-      rel="noopener noreferrer"
-      style="
-        display:flex;
-        align-items:center;
-        gap:9px;
-        padding:12px 18px;
-        border-radius:10px;
-        background:#fff0f3;
-        color:#d62976;
-        text-decoration:none;
-        font-weight:700;
-        border:1px solid #f4cbd9;
-      ">
-      <span style="font-size:21px">📸</span>
-      Instagram
-   </a>
-
-   <a href="${safeText(youtubeURL)}"
-      target="_blank"
-      rel="noopener noreferrer"
-      style="
-        display:flex;
-        align-items:center;
-        gap:9px;
-        padding:12px 18px;
-        border-radius:10px;
-        background:#fff0f0;
-        color:#e00000;
-        text-decoration:none;
-        font-weight:700;
-        border:1px solid #f2cccc;
-      ">
-      <span style="font-size:21px">▶</span>
-      YouTube
-   </a>
-
- `;
 }
+       
+      
 document.getElementById("feedbackForm").addEventListener("submit",e=>{
   e.preventDefault();
 
