@@ -667,6 +667,19 @@ async function loadProducts(){
   if(error)throw error;
   products=(data||[]).map(normalizeProduct);
   renderHome();renderProducts();
+   const sharedProductId = new URLSearchParams(window.location.search).get("product");
+
+if(sharedProductId){
+  const sharedProduct = products.find(
+    p => String(p.id) === String(sharedProductId)
+  );
+
+  if(sharedProduct){
+    openProduct(sharedProduct.id);
+  }else{
+    toast("Shared product not found");
+  }
+}
   if(!products.length)toast("Products abhi admin panel se add nahi hue hain.");
  }catch(err){
   console.error("Product loading error:",err);
