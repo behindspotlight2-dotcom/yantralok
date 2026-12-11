@@ -715,17 +715,66 @@ function productHTML(p){
    </div>
 
    <div style="padding:0 10px 12px">
-     <div class="product-actions">
-       <button class="addbtn" onclick="addCart('${id}')">
-         ADD TO CART
-       </button>
-       <button class="buybtn" onclick="buyNow('${id}')">
-         BUY NOW
-       </button>
-     </div>
+    <div class="product-actions">
+  <button class="addbtn" onclick="addCart('${id}')">
+    ADD TO CART
+  </button>
+  <button class="buybtn" onclick="buyNow('${id}')">
+    BUY NOW
+  </button>
+</div>
+
+<button
+  onclick="shareProduct('${id}')"
+  style="
+    width:100%;
+    margin-top:8px;
+    padding:9px;
+    border:1px solid #d8c19a;
+    border-radius:8px;
+    background:#fffaf0;
+    color:#805b25;
+    font-weight:700;
+    cursor:pointer;
+  ">
+  ↗ SHARE PRODUCT
+</button>
    </div>
  </article>`;
 }
+  
+async function shareProduct(id) {
+  const p = products.find(x => String(x.id) === String(id));
+
+  if (!p) {
+    toast("Product not found");
+    return;
+  }
+
+  const link = window.location.origin +
+    window.location.pathname +
+    "?product=" + encodeURIComponent(p.id);
+
+  const shareData = {
+    title: p.name + " | YantraLok",
+    text: `Check out ${p.name} at YantraLok`,
+    url: link
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(link);
+      toast("Product link copied!");
+    }
+  } catch (err) {
+    if (err.name !== "AbortError") {
+      toast("Unable to share product");
+    }
+  }
+}
+
 function renderHome(){
  document.getElementById("homeCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
  document.getElementById("allCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
