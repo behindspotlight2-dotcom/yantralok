@@ -673,13 +673,22 @@ if(sharedProductId){
   const sharedProduct = products.find(
     p => String(p.id) === String(sharedProductId)
   );
+if(sharedProductId){
+  const sharedProduct = products.find(
+    p => String(p.id).trim() === String(sharedProductId).trim()
+  );
 
   if(sharedProduct){
+    currentProduct = sharedProduct;
     openProduct(sharedProduct.id);
+    console.log("Shared product opened:", sharedProduct.name);
   }else{
+    console.log("Product ID not found:", sharedProductId);
+    console.log("Available IDs:", products.map(p => p.id));
     toast("Shared product not found");
   }
 }
+
   if(!products.length)toast("Products abhi admin panel se add nahi hue hain.");
  }catch(err){
   console.error("Product loading error:",err);
