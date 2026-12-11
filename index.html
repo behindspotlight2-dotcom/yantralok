@@ -549,9 +549,63 @@ footer p,footer button{font-size:12px;color:#cbbba5;line-height:2}footer button{
 
 <section id="contact" class="screen"><h1 class="page-title">Contact Us</h1><p class="subtitle">We would love to hear from you</p><div class="panel"><h3>Get in touch</h3><p style="font-size:13px;color:var(--muted);line-height:2">For product enquiries, orders and support, contact our team.</p><p style="margin-top:15px;font-size:13px">WhatsApp / Mobile: <strong id="contactPhone">9928849919</strong></p><button class="btn gold full" onclick="contactWhatsApp()">CHAT ON WHATSAPP</button><div style="margin-top:20px"><h3>Follow YantraLok</h3><div id="socialLinks" style="display:flex;gap:15px;flex-wrap:wrap;font-size:13px"></div><p id="businessAddress" class="notice"></p></div></div></section>
 <section id="feedback" class="screen"><button class="back" onclick="go('profile')">← My Account</button><h1 class="page-title">Share Feedback</h1><p class="subtitle">Your feedback helps us improve</p><div class="panel"><form id="feedbackForm"><div class="field"><label>Your Name</label><input name="name" required></div><div class="field"><label>Your Feedback</label><textarea name="message" required></textarea></div><button class="btn">SUBMIT FEEDBACK</button></form></div></section>
+
+<section id="terms" class="screen">
+  <button class="back" onclick="go('home')">← Back to Home</button>
+
+  <h1 class="page-title">Terms & Conditions</h1>
+  <p class="subtitle">Please read these terms before using YantraLok.</p>
+
+  <div class="panel" style="padding:25px;line-height:1.9">
+
+    <p>Welcome to YantraLok. By accessing or using our website, you agree to the following Terms & Conditions.</p>
+
+    <h3 style="margin-top:25px">1. About YantraLok</h3>
+    <p>YantraLok is an online platform offering spiritual products such as Rudraksha, Malas, Bracelets, Rashi Ratna and Yantras.</p>
+
+    <h3 style="margin-top:25px">2. Product Information</h3>
+    <p>We try our best to display accurate product descriptions, photographs and prices. Actual product appearance may vary slightly due to lighting, photography or natural variations.</p>
+
+    <h3 style="margin-top:25px">3. Orders & Confirmation</h3>
+    <p>Customers can place order requests through the available ordering options. An order will be considered confirmed only after confirmation from YantraLok.</p>
+    <p>Product availability and final order details may be verified before confirmation.</p>
+
+    <h3 style="margin-top:25px">4. Pricing & Payments</h3>
+    <p>All product prices are displayed in Indian Rupees (INR). Applicable delivery or other charges will be communicated before order confirmation.</p>
+    <p>Customers should make payments only through payment methods officially provided by YantraLok.</p>
+
+    <h3 style="margin-top:25px">5. Shipping & Delivery</h3>
+    <p>Delivery availability, estimated delivery time and shipping charges will be communicated during order confirmation. Delivery timelines may vary depending on location and courier services.</p>
+
+    <h3 style="margin-top:25px">6. Cancellation, Returns & Refunds</h3>
+    <p>For cancellation, return or refund requests, customers must contact YantraLok through the official contact details before sending any product back.</p>
+    <p>Eligibility and resolution will depend on the nature of the request and the applicable return and refund policy.</p>
+
+    <h3 style="margin-top:25px">7. Spiritual Products Disclaimer</h3>
+    <p>Information about Rudraksha, gemstones, malas and yantras is shared for traditional, religious and informational purposes. Spiritual beliefs and practices may differ among individuals. No specific result or benefit is guaranteed.</p>
+
+    <h3 style="margin-top:25px">8. Customer Responsibilities</h3>
+    <p>Customers are expected to provide accurate contact, delivery and order information. YantraLok is not responsible for delivery issues caused by incorrect information provided by customers.</p>
+
+    <h3 style="margin-top:25px">9. Website Content</h3>
+    <p>Website text, images, branding and other content may not be copied, reproduced or used commercially without prior permission.</p>
+
+    <h3 style="margin-top:25px">10. Changes to Terms</h3>
+    <p>YantraLok may update these Terms & Conditions when required. Updated terms will be published on this page.</p>
+
+    <h3 style="margin-top:25px">11. Contact Us</h3>
+    <p>For questions, orders or support, contact YantraLok:</p>
+    <p><strong>WhatsApp / Mobile:</strong> 9928849919</p>
+    <button class="btn gold" onclick="contactWhatsApp()">CONTACT US</button>
+
+    <p class="notice" style="margin-top:25px">These terms are subject to applicable laws of India.</p>
+
+  </div>
+</section>
+
 </main>
 <nav class="mobilebar"><button onclick="go('home')"><span>⌂</span>Home</button><button onclick="go('categories')"><span>▦</span>Categories</button><button onclick="go('wishlist')"><span>♡</span>Wishlist</button><button onclick="go('cart')"><span>♧</span>Cart</button><button onclick="go('profile')"><span>♙</span>Account</button></nav>
-<footer><div class="footerinner"><div><h3>YantraLok</h3><p>Explore spiritual essentials with a simple and thoughtful shopping experience.</p></div><div><h4>Quick Links</h4><button onclick="go('home')">Home</button><button onclick="go('products')">Shop</button><button onclick="go('about')">About Us</button></div><div><h4>Customer Care</h4><button onclick="go('contact')">Contact Us</button><button onclick="go('orders')">My Orders</button><button onclick="go('feedback')">Feedback</button></div></div><p style="text-align:center;margin-top:30px;border-top:1px solid #594432;padding-top:18px">© 2026 YantraLok. All rights reserved.</p></footer>
+<footer><div class="footerinner"><div><h3>YantraLok</h3><p>Explore spiritual essentials with a simple and thoughtful shopping experience.</p></div><div><h4>Quick Links</h4><button onclick="go('home')">Home</button><button onclick="go('products')">Shop</button><button onclick="go('about')">About Us</button></div><div><h4>Customer Care</h4><button onclick="go('contact')">Contact Us</button><button onclick="go('orders')">My Orders</button><button onclick="go('feedback')">Feedback</button></div><button onclick="go('terms')">Terms & Conditions</button></div><p style="text-align:center;margin-top:30px;border-top:1px solid #594432;padding-top:18px">© 2026 YantraLok. All rights reserved.</p></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
