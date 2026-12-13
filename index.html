@@ -422,6 +422,9 @@ footer p,footer button{font-size:12px;color:#cbbba5;line-height:2}footer button{
 .auth-header-btn{border:1px solid var(--gold)!important;border-radius:8px;padding:9px 12px!important;color:#82521f!important;font-size:12px!important}
 @media(max-width:800px){.auth-header-btn{padding:7px 9px!important;font-size:11px!important}}
 
+.direct-pay-btn {
+  display: none !important;
+}
 </style>
   <link rel="icon" href="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/u3woztde65qzkfucibdr">
 </head>
@@ -1130,7 +1133,7 @@ function productHTML(p){
     BUY NOW
   </button>
 </div>
-<button class="btn gold full" style="margin-top:8px;padding:10px;font-size:11px" onclick="payForProduct('${id}',1)">
+<button class="btn gold full direct-pay-btn" style="margin-top:8px;padding:10px;font-size:11px" onclick="payForProduct('${id}',1)">
   PAY ₹${Number(p.finalPrice||0).toFixed(2)} VIA UPI
 </button>
 
@@ -1267,7 +1270,7 @@ function openProduct(id){
      <button class="btn dark" style="margin-left:6px" onclick="buyNow('${idValue}',Number(document.getElementById('detailQty').textContent))">
        BUY NOW →
      </button>
-     <button id="detailUpiPayBtn" class="btn gold full" style="margin-top:12px" onclick="payForProduct('${idValue}',Number(document.getElementById('detailQty').textContent))">
+     <button id="detailUpiPayBtn" class="btn gold full direct-pay-btn" style="margin-top:12px" onclick="payForProduct('${idValue}',Number(document.getElementById('detailQty').textContent))">
        PAY ₹${(Number(p.finalPrice)||0).toFixed(2)} VIA UPI
      </button>
 
