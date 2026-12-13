@@ -1085,7 +1085,7 @@ function categoryHTML(c){
 function upiPaymentLink(product, qty=1){
  const amount = Math.max(0, Number(product.finalPrice)||0) * Math.max(1, Number(qty)||1);
  const params = new URLSearchParams({
-  pa: "yantralok@ptyes",
+  pa: "paytm.s26byda@pty",
   pn: "YantraLok",
   am: amount.toFixed(2),
   cu: "INR",
@@ -1439,7 +1439,7 @@ function selectAddress(i){selectedAddress=i;renderCheckout()}
 
 
 function buildUpiPaymentUrl(amount,orderNumber){
- const params=new URLSearchParams({pa:"yantralok@ptyes",pn:"YantraLok",am:Number(amount).toFixed(2),cu:"INR",tn:"YantraLok Order "+orderNumber});
+ const params=new URLSearchParams({pa:"paytm.s26byda@pty",pn:"YantraLok",am:Number(amount).toFixed(2),cu:"INR",tn:"YantraLok Order "+orderNumber});
  return "upi://pay?"+params.toString();
 }
 async function ensurePaymentOrder(){
