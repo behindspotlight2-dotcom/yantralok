@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YantraLok | Divine Shopping</title>
+  <script src="https://cloudflare.com"></script>
   <link rel="icon" type="image/jpeg" href="https://res.cloudinary.com/dtz0urit6/image/upload/q_auto:best,f_jpg/cloudinary-tools-uploads/u3woztde65qzkfucibdr">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -496,7 +497,41 @@ footer p,footer button{font-size:12px;color:#cbbba5;line-height:2}footer button{
  <div class="field"><label>Full Name *</label><input name="name" required></div><div class="formgrid"><div class="field"><label>Mobile Number *</label><input name="phone" required pattern="[0-9]{10}" maxlength="10"></div><div class="field"><label>PIN Code *</label><input name="pin" required pattern="[0-9]{6}" maxlength="6"></div></div>
  <div class="field"><label>House / Street / Area *</label><textarea name="street" required></textarea></div><div class="formgrid"><div class="field"><label>City *</label><input name="city" required></div><div class="field"><label>State *</label><input name="state" required></div></div><div class="field"><label>Landmark (Optional)</label><input name="landmark"></div><button class="btn full">SAVE ADDRESS</button>
 </form></div></section>
-<section id="checkout" class="screen"><button class="back" onclick="go('cart')">← Back to cart</button><h1 class="page-title">Checkout</h1><p class="subtitle">Confirm your delivery details and order</p><div class="layout"><div><div class="panel"><h3>1. Delivery Address</h3><div id="checkoutAddresses"></div><button class="btn outline" onclick="go('addAddress')">+ ADD ADDRESS</button></div><div class="panel"><h3>2. UPI Payment</h3><p style="font-size:13px;line-height:1.7">Pay the exact order amount using any UPI app. After returning to this website, tap <b>I Have Paid</b>.</p><p class="notice">Your order will remain unconfirmed until YantraLok verifies the payment. Never share your UPI PIN or banking password.</p></div></div><div class="panel"><h3>Order Summary</h3><div id="checkoutSummary"></div><button class="btn gold full" id="payNowButton" onclick="payNowForOrder()">PAY NOW</button><div id="paidConfirmationBox" style="display:none;margin-top:14px"><div class="field"><label>UTR / Transaction Number (Optional)</label><input id="paymentUtr" maxlength="80" placeholder="Enter UTR / Transaction ID if available"></div><button class="btn dark full" id="iHavePaidButton" style="margin-top:10px" onclick="submitPaymentForReview()">I HAVE PAID</button></div><div id="paymentReviewNote" class="notice" style="display:none;margin-top:12px" aria-live="polite"></div></div></div></section>
+<section id="checkout" class="screen">
+  <button class="back" onclick="go('cart')">← Back to cart</button>
+  <h1 class="page-title">Checkout</h1>
+  <p class="subtitle">Confirm your delivery details and order</p>
+  <div class="layout">
+    <div>
+      <div class="panel">
+        <h3>1. Delivery Address</h3>
+        <div id="checkoutAddresses"></div>
+        <button class="btn outline" onclick="go('addAddress')">+ ADD ADDRESS</button>
+      </div>
+      <div class="panel">
+        <h3>2. Instant UPI Payment</h3>
+        <p style="font-size:13px;line-height:1.7">Click <b>PAY NOW</b> to generate your unique payment QR code. Scan using any UPI app (Paytm, PhonePe, GPay) to pay the exact amount—your order will confirm automatically.</p>
+        <p class="notice">Never share your UPI PIN or banking password.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Order Summary</h3>
+      <div id="checkoutSummary"></div>
+      <button class="btn gold full" id="payNowButton" onclick="payNowForOrder()">PAY NOW</button>
+      
+      <!-- Dynamic QR Box -->
+      <div id="dynamicQrSection" style="display:none;margin-top:16px;text-align:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fffaf1">
+        <p style="font-size:12px;color:var(--muted);margin-bottom:4px">Scan QR or Tap Button Below</p>
+        <p style="font-size:18px;font-weight:800;color:var(--orange);margin-bottom:10px">Pay Exact: ₹<span id="qrExactAmount">0.00</span></p>
+        <div id="upiQrContainer" style="display:flex;justify-content:center;margin:12px auto;padding:10px;background:#fff;border-radius:10px;width:fit-content;border:1px solid var(--line)"></div>
+        <a id="openUpiAppBtn" href="#" class="btn dark full" style="display:block;text-decoration:none;margin-top:10px">OPEN UPI APP TO PAY</a>
+        <p id="autoVerifyTimerText" style="font-size:12px;color:var(--ink);margin-top:12px;font-weight:600">⏳ Waiting for payment... Auto-verifying</p>
+      </div>
+
+      <div id="paymentReviewNote" class="notice" style="display:none;margin-top:12px" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
 <section id="auth" class="screen">
  <button class="back" onclick="go('profile')">← My Account</button>
  <div class="auth-wrap">
@@ -1082,10 +1117,13 @@ function categoryHTML(c){
     </button>
   `;
 }
+const PAYTM_MERCHANT_UPI = "paytm.s26byda@pty";
+let paymentPollInterval = null;
+
 function upiPaymentLink(product, qty=1){
  const amount = Math.max(0, Number(product.finalPrice)||0) * Math.max(1, Number(qty)||1);
  const params = new URLSearchParams({
-  pa: "paytm.s26byda@pty",
+  pa: PAYTM_MERCHANT_UPI,
   pn: "YantraLok",
   am: amount.toFixed(2),
   cu: "INR",
@@ -1093,350 +1131,164 @@ function upiPaymentLink(product, qty=1){
  });
  return "upi://pay?" + params.toString();
 }
+
 function payForProduct(id, qty=1){
  const product=products.find(x=>String(x.id)===String(id));
  if(!product){toast("Product not found");return;}
- if(!(Number(product.finalPrice)>0)){toast("Payment amount is not available for this product");return;}
- window.location.href=upiPaymentLink(product,qty);
+ buyNow(id, qty);
 }
 
-function productHTML(p){
- const hasDiscount=p.finalPrice<p.price;
- const id=String(p.id).replace(/'/g,"");
- const image=p.image
-  ? `<img src="${safeText(p.image)}" alt="${safeText(p.name)}" loading="lazy" onerror="this.style.display='none'">`
-  : p.category==="Rudraksha"?"📿":p.category==="Mala"?"🪷":p.category==="Bracelet"?"🟤":p.category==="Rashi Ratna"?"💎":"🔱";
-
- return `
- <article class="product">
-   <button class="heart" onclick="toggleWish('${id}')">
-     ${wishlist.some(x=>String(x)===String(p.id))?"♥":"♡"}
-   </button>
-
-   <div onclick="openProduct('${id}')" style="cursor:pointer">
-     <div class="product-img">${image}</div>
-     <div class="product-info">
-       <small>${safeText(p.category)}</small>
-       <h3>${safeText(p.name)}</h3>
-       <span class="price">${money(p.finalPrice)}</span>
-       ${hasDiscount?`<span class="oldprice">${money(p.price)}</span>`:""}
-       ${hasDiscount?`<div style="font-size:10px;color:var(--green);margin-top:4px">You save ${money(p.price-p.finalPrice)}</div>`:""}
-     </div>
-   </div>
-
-   <div style="padding:0 10px 12px">
-    <div class="product-actions">
-  <button class="addbtn" onclick="addCart('${id}')">
-    ADD TO CART
-  </button>
-  <button class="buybtn" onclick="buyNow('${id}')">
-    BUY NOW
-  </button>
-</div>
-<button class="btn gold full direct-pay-btn" style="margin-top:8px;padding:10px;font-size:11px" onclick="payForProduct('${id}',1)">
-  PAY ₹${Number(p.finalPrice||0).toFixed(2)} VIA UPI
-</button>
-
-<button
-  onclick="shareProduct('${id}')"
-  style="
-    width:100%;
-    margin-top:8px;
-    padding:9px;
-    border:1px solid #d8c19a;
-    border-radius:8px;
-    background:#fffaf0;
-    color:#805b25;
-    font-weight:700;
-    cursor:pointer;
-  ">
-  ↗ SHARE PRODUCT
-</button>
-   </div>
- </article>`;
-}
-  
-async function shareProduct(id) {
-  const p = products.find(x => String(x.id) === String(id));
-
-  if (!p) {
-    toast("Product not found");
-    return;
-  }
-
-  const link = window.location.origin +
-    window.location.pathname +
-    "?product=" + encodeURIComponent(p.id);
-
-  const shareData = {
-    title: p.name + " | YantraLok",
-    text: `Check out ${p.name} at YantraLok`,
-    url: link
-  };
-
-  try {
-    if (navigator.share) {
-      await navigator.share(shareData);
-    } else {
-      await navigator.clipboard.writeText(link);
-      toast("Product link copied!");
-    }
-  } catch (err) {
-    if (err.name !== "AbortError") {
-      toast("Unable to share product");
-    }
-  }
-}
-
-function renderHome(){
- document.getElementById("homeCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
- document.getElementById("allCats").innerHTML=CATEGORY_DATA.map(categoryHTML).join("");
- document.getElementById("featured").innerHTML=products.length?products.slice(0,4).map(productHTML).join():emptyHTML("Products coming soon","Our spiritual collection will appear here shortly.");
-}
-function filterCategory(name){currentCategory=name;document.getElementById("listingTitle").textContent=name;go("products")}
-function renderProducts(){
- const q=(document.getElementById("searchInput")?.value||"").trim().toLowerCase();
- let list=products.filter(p=>(currentCategory==="All"||p.category===currentCategory)&&(!q||(p.name+" "+p.category+" "+p.description).toLowerCase().includes(q)));
- const sort=document.getElementById("sort")?.value||"default";
- if(sort==="low")list.sort((a,b)=>a.finalPrice-b.finalPrice);
- if(sort==="high")list.sort((a,b)=>b.finalPrice-a.finalPrice);
- document.getElementById("resultCount").textContent=list.length+" products";
- document.getElementById("productGrid").innerHTML=list.length?list.map(productHTML).join(""):emptyHTML("No products found","Try another search or category.");
-}
-function searchProducts(){currentCategory="All";document.getElementById("listingTitle").textContent="Search Results";go("products")}
-function openProduct(id){
- currentProduct=products.find(p=>String(p.id)===String(id));
- if(!currentProduct)return;
-
- const p=currentProduct;
- const idValue=String(p.id).replace(/'/g,"");
- const hasDiscount=p.finalPrice<p.price;
-
- const images=p.images?.length?p.images:(p.image?[p.image]:[]);
-
- const mainImage=images.length
-  ? `<img id="mainProductImage" src="${safeText(images[0])}" alt="${safeText(p.name)}">`
-  : "📿";
-
- const thumbnails=images.length>1
-  ? `<div class="detail-thumbs">
-      ${images.map((url,index)=>`
-        <button class="detail-thumb ${index===0?"active":""}"
-          onclick="changeProductPhoto('${index}')">
-          <img src="${safeText(url)}" alt="Product photo ${index+1}">
-        </button>
-      `).join("")}
-     </div>`
-  : "";
- const detailFields=[
-  ["Size",p.size,"आकार"],["Weight",p.weight,"वजन"],
-  ["Dimensions",p.dimensions,"आयाम"],["Origin",p.origin,"उत्पत्ति"],
-  ["Lab Name",p.labName,"लैब का नाम"],["Colour",p.colour,"रंग"]
- ].filter(x=>String(x[1]??"").trim()!=="");
- const detailSpecs=detailFields.length?`<div class="product-specs"><h3 data-i18n="Product Specifications">Product Specifications</h3><div class="spec-grid">${detailFields.map(([label,value,hi])=>`<div class="spec-item"><span data-en="${label}" data-hi="${hi}">${label}</span><strong>${safeText(value)}</strong></div>`).join("")}</div></div>`:"";
-
- document.getElementById("detailContent").innerHTML=`
-   <div class="detail-gallery">
-     <div class="detail-image">${mainImage}</div>
-     ${thumbnails}
-   </div>
-
-   <div class="detail-info">
-     <small style="color:var(--gold)">${safeText(p.category)}</small>
-     <h1>${safeText(p.name)}</h1>
-
-     <span class="price">${money(p.finalPrice)}</span>
-     ${hasDiscount?` <span class="oldprice">${money(p.price)}</span>`:""}
-
-     ${hasDiscount?`<p style="color:var(--green);margin:6px 0">You save ${money(p.price-p.finalPrice)}</p>`:""}
-
-     <p>${safeText(p.description||"Product details will be updated soon.")}</p>
-     ${detailSpecs}
-
-     <p style="font-size:12px">
-       Availability: ${p.stock>0?"In stock":"Contact us to confirm availability"}
-     </p>
-
-     <div class="qty">
-       <button onclick="changeDetailQty(-1)">−</button>
-       <strong id="detailQty">1</strong>
-       <button onclick="changeDetailQty(1)">+</button>
-     </div>
-
-     <button class="btn gold" onclick="addCart('${idValue}',Number(document.getElementById('detailQty').textContent));go('cart')">
-       ADD TO CART
-     </button>
-
-     <button class="btn dark" style="margin-left:6px" onclick="buyNow('${idValue}',Number(document.getElementById('detailQty').textContent))">
-       BUY NOW →
-     </button>
-     <button id="detailUpiPayBtn" class="btn gold full direct-pay-btn" style="margin-top:12px" onclick="payForProduct('${idValue}',Number(document.getElementById('detailQty').textContent))">
-       PAY ₹${(Number(p.finalPrice)||0).toFixed(2)} VIA UPI
-     </button>
-
-     <button class="btn outline" style="margin-top:12px" onclick="toggleWish('${idValue}')">
-       ♡ SAVE TO WISHLIST
-     </button>
-
-     <p>✓ Customer support available<br>✓ Order details confirmed by our team</p>
-   </div>`;
-
- go("detail");
-}
-function changeProductPhoto(index){
- const p=currentProduct;
- if(!p)return;
-
- const images=p.images?.length?p.images:(p.image?[p.image]:[]);
- const url=images[Number(index)];
-
- if(!url)return;
-
- const main=document.getElementById("mainProductImage");
- if(main)main.src=url;
-
- document.querySelectorAll(".detail-thumb").forEach((thumb,i)=>{
-   thumb.classList.toggle("active",i===Number(index));
+function buildUpiPaymentUrl(amount,orderNumber){
+ const params=new URLSearchParams({
+  pa: PAYTM_MERCHANT_UPI,
+  pn: "YantraLok",
+  am: Number(amount).toFixed(2),
+  cu: "INR",
+  tr: orderNumber,
+  tn: "Order " + orderNumber
  });
-}
-function changeDetailQty(n){
- const el=document.getElementById("detailQty");
- el.textContent=Math.max(1,Number(el.textContent)+n);
- const payButton=document.getElementById("detailUpiPayBtn");
- if(payButton&&currentProduct){
-  const total=(Number(currentProduct.finalPrice)||0)*Number(el.textContent);
-  payButton.textContent="PAY ₹"+total.toFixed(2)+" VIA UPI";
- }
-}
-function addCart(id,qty=1){
- const p=products.find(x=>String(x.id)===String(id));if(!p)return;
- const found=cart.find(x=>String(x.id)===String(id));
- if(found)found.qty+=qty;else cart.push({id:p.id,qty});
- saveAll();toast("Added to your cart!");
-}
-function toggleWish(id){
- const exists=wishlist.some(x=>String(x)===String(id));
- wishlist=exists?wishlist.filter(x=>String(x)!==String(id)):[...wishlist,id];
- saveAll();toast(exists?"Removed from wishlist":"Added to wishlist");
- if(document.getElementById("wishlist").classList.contains("active"))renderWishlist();
- renderHome();renderProducts();
-}
-function emptyHTML(title,msg){return `<div class="empty"><div class="emoji">🪷</div><h3>${safeText(title)}</h3><p>${safeText(msg)}</p><button class="btn" onclick="go('products')">EXPLORE PRODUCTS</button></div>`}
-function updateCounts(){document.getElementById("cartCount").textContent=cart.reduce((s,x)=>s+(Number(x.qty)||0),0)}
-function cartItems(){return cart.map(x=>({line:x,product:products.find(p=>String(p.id)===String(x.id))})).filter(x=>x.product)}
-function checkoutItems(){
- const source=directCheckout||cart;
-
- return source.map(x=>({
-   line:x,
-   product:products.find(p=>String(p.id)===String(x.id))
- })).filter(x=>x.product);
+ return "upi://pay?"+params.toString();
 }
 
-function checkoutSubtotal(){
- return checkoutItems().reduce(
-   (sum,x)=>sum+x.product.finalPrice*x.line.qty,0
- );
-}
-
-function buyNow(id,qty=1){
- const p=products.find(x=>String(x.id)===String(id));
-
- if(!p){
-   toast("Product not found");
-   return;
- }
-
- directCheckout=[{
-   id:p.id,
-   qty:Math.max(1,Number(qty)||1)
- }];
-
- go("checkout");
-}
-function cartSubtotal(){return cartItems().reduce((s,x)=>s+x.product.finalPrice*x.line.qty,0)}
-function renderCart(){
- const el=document.getElementById("cartContent"),items=cartItems();
- if(!items.length){el.innerHTML=emptyHTML("Your cart is empty","Explore our collection and add something special.");return}
- el.innerHTML=`<div class="layout"><div class="panel">${items.map(({line,product:p})=>`<div class="cartitem"><div class="cartpic">${p.image?`<img src="${safeText(p.image)}" alt="">`:"📿"}</div><div><h4>${safeText(p.name)}</h4><p>${money(p.finalPrice)} each</p><div class="qty" style="margin:8px 0"><button onclick="cartQty('${String(p.id).replace(/'/g,"")}',-1)">−</button><strong>${line.qty}</strong><button onclick="cartQty('${String(p.id).replace(/'/g,"")}',1)">+</button></div></div><button class="remove" onclick="removeCart('${String(p.id).replace(/'/g,"")}')">Remove</button></div>`).join("")}</div><div class="panel"><h3>Price Details</h3><div class="summaryline"><span>Subtotal</span><strong>${money(cartSubtotal())}</strong></div><div class="summaryline"><span>Delivery</span><strong>Calculated by store</strong></div><div class="summaryline total"><span>Product total</span><strong>${money(cartSubtotal())}</strong></div><button class="btn gold full" onclick="directCheckout=null;go('checkout')">PROCEED TO CHECKOUT →</button></div></div>`;
-}
-function cartQty(id,n){const x=cart.find(x=>String(x.id)===String(id));if(!x)return;x.qty+=n;if(x.qty<=0)cart=cart.filter(a=>String(a.id)!==String(id));saveAll();renderCart()}
-function removeCart(id){cart=cart.filter(x=>String(x.id)!==String(id));saveAll();renderCart()}
-function renderWishlist(){const list=products.filter(p=>wishlist.some(x=>String(x)===String(p.id)));document.getElementById("wishContent").innerHTML=list.length?list.map(productHTML).join(""):emptyHTML("Your wishlist is empty","Save products you love for later.")}
-function renderAddresses(){
- document.getElementById("addressList").innerHTML=addresses.length?addresses.map((a,i)=>`<div class="addresscard"><strong>${safeText(a.name)}</strong> <small>• ${safeText(a.phone)}</small><p>${safeText(a.street)}, ${safeText(a.city)}, ${safeText(a.state)} - ${safeText(a.pin)}${a.landmark?", "+safeText(a.landmark):""}</p><button class="textbtn" onclick="deleteAddress(${i})">REMOVE</button></div>`).join(""):emptyHTML("No saved addresses","Add your first delivery address.");
-}
-function deleteAddress(i){addresses.splice(i,1);saveAll();renderAddresses();toast("Address removed")}
-document.getElementById("addressForm").addEventListener("submit",e=>{e.preventDefault();addresses.push(Object.fromEntries(new FormData(e.target)));saveAll();e.target.reset();toast("Address saved");go("addresses")});
-function getChargeSettings(){
- try{const saved=JSON.parse(localStorage.getItem("yantralok_admin_demo_v1")||"{}");if(saved.settings)chargeSettings={...chargeSettings,...saved.settings};if(saved.website)storeSettings={...storeSettings,...saved.website}}catch(e){}
-}
-function calcCharges(){
- const deliverySaving=chargeSettings.deliveryEnabled?Math.min(Number(chargeSettings.deliveryFee)||0,Number(chargeSettings.deliveryDiscount)||0):0;
- const packingSaving=chargeSettings.packingEnabled?Math.min(Number(chargeSettings.packingFee)||0,Number(chargeSettings.packingDiscount)||0):0;
- return {delivery:Math.max(0,(Number(chargeSettings.deliveryFee)||0)-deliverySaving),packing:Math.max(0,(Number(chargeSettings.packingFee)||0)-packingSaving)};
-}
-function renderCheckout(){
- if(!currentUser){
-  try{sessionStorage.setItem("yl_pending_auth_page","checkout");}catch(e){}
-  setAuthMode("login");
-  go("auth");
-  return;
+async function ensurePaymentOrder(){
+ const {data:authData,error:authError}=await ylClient.auth.getUser();
+ if(authError||!authData?.user){currentUser=null;try{sessionStorage.setItem("yl_pending_auth_page","checkout")}catch(e){};toast("Please login before placing an order");go("auth");return null}
+ currentUser=authData.user;
+ if(pendingPaymentOrder && pendingPaymentOrder.userId===currentUser.id && pendingPaymentOrder.orderNumber){
+  const {data:existing,error}=await ylClient.from("orders").select("*").eq("order_number",pendingPaymentOrder.orderNumber).eq("user_id",currentUser.id).maybeSingle();
+  if(!error&&existing&&!['Payment Declined','Cancelled','Confirmed'].includes(existing.status))return existing;
+  pendingPaymentOrder=null;saveStore("yl_pending_payment_order",null);
  }
  const items=checkoutItems();
-
- if(!items.length){
-   toast("Please select a product first");
-   go("products");
-   return;
- }
-
- document.getElementById("checkoutAddresses").innerHTML=
- addresses.length
- ? addresses.map((a,i)=>`
-   <div class="addresscard ${selectedAddress===i?"selected":""}" onclick="selectAddress(${i})">
-     <label style="display:flex;gap:9px;cursor:pointer">
-       <input type="radio" name="delivery" ${selectedAddress===i?"checked":""}>
-       <span>
-         <strong>${safeText(a.name)}</strong>
-         <p>${safeText(a.street)}, ${safeText(a.city)}, ${safeText(a.state)} - ${safeText(a.pin)}<br>
-         Mobile: ${safeText(a.phone)}</p>
-       </span>
-     </label>
-   </div>
- `).join("")
- : "<p class='notice'>No address added yet. Please add a delivery address.</p>";
-
- const charges=calcCharges();
- const sub=checkoutSubtotal();
- const total=sub+charges.delivery+charges.packing;
-
- document.getElementById("checkoutSummary").innerHTML=
- items.map(({line,product:p})=>`
-   <div class="summaryline">
-     <span>${safeText(p.name)} × ${line.qty}</span>
-     <strong>${money(p.finalPrice*line.qty)}</strong>
-   </div>
- `).join("")+
- `
- <div class="summaryline">
-   <span>Subtotal</span><strong>${money(sub)}</strong>
- </div>
- <div class="summaryline">
-   <span>Delivery</span><strong>${money(charges.delivery)}</strong>
- </div>
- <div class="summaryline">
-   <span>Packing</span><strong>${money(charges.packing)}</strong>
- </div>
- <div class="summaryline total">
-   <span>Total</span><strong>${money(total)}</strong>
- </div>
- <p class="notice">Taxes are included in product prices where applicable.</p>`;
- restorePaymentCheckoutState();
+ if(!items.length){toast("Please select a product first");return null}
+ if(!addresses.length){toast("Please add a delivery address");go("addAddress");return null}
+ const address=addresses[selectedAddress]||addresses[0];
+ if(!address){toast("Please select a delivery address");return null}
+ const charges=calcCharges(),subtotal=checkoutSubtotal(),baseTotal=subtotal+charges.delivery+charges.packing;
+ 
+ // Unique paise (0.01 se 0.99) add karein taaki exact payment auto-match ho sake
+ const randomPaise = (Math.floor(Math.random() * 99) + 1) / 100;
+ const exactTotal = Number((baseTotal + randomPaise).toFixed(2));
+ 
+ const orderNumber="YL"+Date.now().toString().slice(-8);
+ const orderItems=items.map(({line,product:p})=>({id:p.id,name:p.name,price:p.finalPrice,qty:line.qty}));
+ const payload={
+  user_id: currentUser.id,
+  order_number: orderNumber,
+  order_ref: orderNumber,
+  customer_name: address.name,
+  customer_phone: address.phone,
+  address,
+  items: orderItems,
+  subtotal,
+  delivery_charge: charges.delivery,
+  packing_charge: charges.packing,
+  total: exactTotal,
+  exact_amount: exactTotal,
+  status: "Payment Pending",
+  payment_status: "PENDING"
+ };
+ const {data,error}=await ylClient.from("orders").insert(payload).select("*").single();
+ if(error)throw error;
+ pendingPaymentOrder={userId:currentUser.id,orderNumber,dbId:data.id,total:exactTotal,payStarted:false};
+ saveStore("yl_pending_payment_order",pendingPaymentOrder);
+ const localOrder={id:orderNumber,date:new Date().toLocaleString("en-IN"),items:orderItems,total:exactTotal,address,status:data.status,payment_status:data.payment_status};
+ orders=orders.filter(o=>String(o.id)!==orderNumber);orders.push(localOrder);saveAll();
+ return data;
 }
-function selectAddress(i){selectedAddress=i;renderCheckout()}
 
+function renderDynamicQrBox(upiUrl, amount, orderNumber){
+ const qrSection = document.getElementById("dynamicQrSection");
+ const qrContainer = document.getElementById("upiQrContainer");
+ const amtDisplay = document.getElementById("qrExactAmount");
+ const appBtn = document.getElementById("openUpiAppBtn");
+ if(!qrSection || !qrContainer) return;
 
+ qrSection.style.display = "block";
+ amtDisplay.textContent = Number(amount).toFixed(2);
+ appBtn.href = upiUrl;
+
+ qrContainer.innerHTML = "";
+ new QRCode(qrContainer, {
+  text: upiUrl,
+  width: 210,
+  height: 210,
+  colorDark: "#292016",
+  colorLight: "#ffffff"
+ });
+
+ startAutoPaymentPolling(orderNumber, amount);
+}
+
+function startAutoPaymentPolling(orderNumber, amount){
+ if(paymentPollInterval) clearInterval(paymentPollInterval);
+ let attempts = 0;
+ const maxAttempts = 60; // 3 minutes (60 * 3 seconds)
+
+ paymentPollInterval = setInterval(async () => {
+  attempts++;
+  try {
+   const { data } = await ylClient
+    .from("orders")
+    .select("payment_status, status")
+    .eq("order_number", orderNumber)
+    .maybeSingle();
+
+   if (data && (data.payment_status === "PAID" || data.status === "Confirmed")) {
+    clearInterval(paymentPollInterval);
+    const local = orders.find(o => String(o.id) === String(orderNumber));
+    if(local){ local.status = "Confirmed"; local.payment_status = "PAID"; saveAll(); }
+    pendingPaymentOrder = null;
+    saveStore("yl_pending_payment_order", null);
+    directCheckout = null;
+    cart = [];
+    saveAll();
+
+    document.getElementById("dynamicQrSection").innerHTML = `
+      <div style="padding:15px">
+        <div style="font-size:40px;margin-bottom:8px">✅</div>
+        <h3 style="color:var(--green);margin-bottom:6px">Payment Verified!</h3>
+        <p style="font-size:13px;line-height:1.6">Order <b>#${safeText(orderNumber)}</b> is confirmed. Thank you for shopping with YantraLok!</p>
+        <button class="btn gold full" style="margin-top:14px" onclick="go('orders')">VIEW MY ORDERS →</button>
+      </div>
+    `;
+    document.getElementById("payNowButton").style.display = "none";
+    toast("Payment Verified! Order Confirmed.");
+   } else if (attempts >= maxAttempts) {
+    clearInterval(paymentPollInterval);
+    const timerText = document.getElementById("autoVerifyTimerText");
+    if(timerText){
+     timerText.innerHTML = `🕒 <b>Verification in Queue:</b> If you have paid ₹${Number(amount).toFixed(2)}, your order (<b>#${safeText(orderNumber)}</b>) will be confirmed automatically within 15–30 minutes.`;
+    }
+   }
+  } catch (e) {
+   console.error("Polling error:", e);
+  }
+ }, 3000);
+}
+
+async function payNowForOrder(){
+ const button=document.getElementById("payNowButton");button.disabled=true;button.textContent="GENERATING QR…";
+ try{
+  const order=await ensurePaymentOrder();if(!order){button.disabled=false;button.textContent="PAY NOW";return;}
+  const orderNumber=order.order_number||pendingPaymentOrder.orderNumber;
+  const total=Number(order.exact_amount)||Number(order.total)||Number(pendingPaymentOrder.total)||0;
+  pendingPaymentOrder={userId:currentUser.id,orderNumber,dbId:order.id,total,payStarted:true};saveStore("yl_pending_payment_order",pendingPaymentOrder);
+  const upiUrl = buildUpiPaymentUrl(total, orderNumber);
+  renderDynamicQrBox(upiUrl, total, orderNumber);
+  button.style.display="none";
+ }catch(error){console.error(error);toast("Order create nahi hua: "+error.message);button.disabled=false;button.textContent="PAY NOW"}
+}
+
+function restorePaymentCheckoutState(){
+ const pay=document.getElementById("payNowButton");
+ if(!pendingPaymentOrder)return;
+ if(pendingPaymentOrder.payStarted){
+  const upiUrl = buildUpiPaymentUrl(pendingPaymentOrder.total, pendingPaymentOrder.orderNumber);
+  renderDynamicQrBox(upiUrl, pendingPaymentOrder.total, pendingPaymentOrder.orderNumber);
+  if(pay) pay.style.display="none";
+ }
+}
 
 function buildUpiPaymentUrl(amount,orderNumber){
  const params=new URLSearchParams({pa:"paytm.s26byda@pty",pn:"YantraLok",am:Number(amount).toFixed(2),cu:"INR",tn:"YantraLok Order "+orderNumber});
