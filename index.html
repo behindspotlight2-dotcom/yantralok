@@ -1374,32 +1374,141 @@ function renderDynamicQrBox(upiUrl,amount,orderNumber){
  section.style.display="block";
  if(timer)timer.textContent=`Order ${orderNumber}: waiting for payment confirmation…`;
 }
+
 async function ensurePaymentOrder(){
  const {data:authData,error:authError}=await ylClient.auth.getUser();
- if(authError||!authData?.user){currentUser=null;try{sessionStorage.setItem("yl_pending_auth_page","checkout")}catch(e){};toast("Please login before placing an order");go("auth");return null}
- currentUser=authData.user;
- if(pendingPaymentOrder&&pendingPaymentOrder.userId===currentUser.id&&pendingPaymentOrder.orderNumber){
-  const {data:existing,error}=await ylClient.from("orders").select("*").eq("order_number",pendingPaymentOrder.orderNumber).eq("user_id",currentUser.id).maybeSingle();
-  if(!error&&existing&&!['Payment Declined','Cancelled'].includes(existing.status))return existing;
-  pendingPaymentOrder=null;saveStore("yl_pending_payment_order",null);
+ if(authError||!authData?.user){
+  currentUser=null;
+  try{sessionStorage.setItem("yl_pending_auth_page","checkout")}catch(e){}
+  toast("Please login before placing an order");
+  go("auth");
+  return null;
  }
+
+ currentUser=authData.user;
+
  const items=checkoutItems();
- if(!items.length){toast("Please select a product first");return null}
- if(!addresses.length){toast("Please add a delivery address");go("addAddress");return null}
+ if(!items.length){
+  toast("Please select a product first");
+  return null;
+ }
+
+ const charges=calcCharges();
+ const subtotal=checkoutSubtotal();
+ const total=subtotal+charges.delivery+charges.packing;
+
+ const orderItems=items.map(({line,product:p})=>({
+  id:p.id,
+  name:p.name,
+  price:p.finalPrice,
+  qty:line.qty
+ }));
+
+ // Reuse old order only if its products and amount match this checkout
+ if(pendingPaymentOrder &&
+    pendingPaymentOrder.userId===currentUser.id &&
+    pendingPaymentOrder.orderNumber){
+
+  const {data:existing,error}=await ylClient
+   .from("orders")
+   .select("*")
+   .eq("order_number",pendingPaymentOrder.orderNumber)
+   .eq("user_id",currentUser.id)
+   .maybeSingle();
+
+  if(!error && existing &&
+     !["Payment Declined","Cancelled"].includes(existing.status)){
+
+   let oldItems=existing.items||[];
+   if(typeof oldItems==="string"){
+    try{oldItems=JSON.parse(oldItems)}catch(e){oldItems=[]}
+   }
+
+   const sameItems=Array.isArray(oldItems) &&
+    oldItems.length===orderItems.length &&
+    orderItems.every(item=>{
+     const old=oldItems.find(x=>String(x.id)===String(item.id));
+     return old &&
+      Number(old.qty)===Number(item.qty) &&
+      Math.abs(Number(old.price)-Number(item.price))<0.01;
+    });
+
+   const sameAmount=Math.abs(Number(existing.total)-total)<0.01;
+
+   if(sameItems && sameAmount){
+    return existing;
+   }
+  }
+
+  pendingPaymentOrder=null;
+  saveStore("yl_pending_payment_order",null);
+ }
+
+ if(!addresses.length){
+  toast("Please add a delivery address");
+  go("addAddress");
+  return null;
+ }
+
  const address=addresses[selectedAddress]||addresses[0];
- if(!address){toast("Please select a delivery address");return null}
- const charges=calcCharges(),subtotal=checkoutSubtotal(),total=subtotal+charges.delivery+charges.packing;
+ if(!address){
+  toast("Please select a delivery address");
+  return null;
+ }
+
  const orderNumber="YL"+Date.now().toString().slice(-8);
- const orderItems=items.map(({line,product:p})=>({id:p.id,name:p.name,price:p.finalPrice,qty:line.qty}));
- const payload={user_id:currentUser.id,order_number:orderNumber,customer_name:address.name,customer_phone:address.phone,address,items:orderItems,subtotal,delivery_charge:charges.delivery,packing_charge:charges.packing,total,status:"Payment Pending",payment_status:"unpaid",payment_method:"UPI QR - Paytm Business"};
- const {data,error}=await ylClient.from("orders").insert(payload).select("*").single();
+
+ const payload={
+  user_id:currentUser.id,
+  order_number:orderNumber,
+  customer_name:address.name,
+  customer_phone:address.phone,
+  address,
+  items:orderItems,
+  subtotal,
+  delivery_charge:charges.delivery,
+  packing_charge:charges.packing,
+  total,
+  status:"Payment Pending",
+  payment_status:"unpaid",
+  payment_method:"UPI QR - Paytm Business"
+ };
+
+ const {data,error}=await ylClient
+  .from("orders")
+  .insert(payload)
+  .select("*")
+  .single();
+
  if(error)throw error;
- pendingPaymentOrder={userId:currentUser.id,orderNumber,dbId:data.id,total:Number(data.total)||total,payStarted:false};
+
+ pendingPaymentOrder={
+  userId:currentUser.id,
+  orderNumber,
+  dbId:data.id,
+  total:Number(data.total)||total,
+  payStarted:false
+ };
+
  saveStore("yl_pending_payment_order",pendingPaymentOrder);
- const localOrder={id:orderNumber,date:new Date().toLocaleString("en-IN"),items:orderItems,total,address,status:data.status,payment_status:data.payment_status};
- orders=orders.filter(o=>String(o.id)!==orderNumber);orders.push(localOrder);saveAll();
+
+ const localOrder={
+  id:orderNumber,
+  date:new Date().toLocaleString("en-IN"),
+  items:orderItems,
+  total,
+  address,
+  status:data.status,
+  payment_status:data.payment_status
+ };
+
+ orders=orders.filter(o=>String(o.id)!==orderNumber);
+ orders.push(localOrder);
+ saveAll();
+
  return data;
 }
+
 async function payNowForOrder(){
  const button=document.getElementById("payNowButton");
  if(!button)return;
