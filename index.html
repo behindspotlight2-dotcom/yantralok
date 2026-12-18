@@ -1367,6 +1367,7 @@ function renderDynamicQrBox(upiUrl,amount,orderNumber){
  const timer=document.getElementById("autoVerifyTimerText");
  if(!section||!container||!openBtn)return;
  amountEl.textContent=Number(amount).toFixed(2);
+  alert("QR Amount: ₹" + Number(amount).toFixed(2) + "\nUPI URL: " + upiUrl);
  container.innerHTML=`<img alt="UPI payment QR code" width="220" height="220" style="display:block;max-width:100%;height:auto" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(upiUrl)}">`;
  openBtn.href=upiUrl;
  openBtn.onclick=()=>{if(timer)timer.textContent="Waiting for Paytm Business payment notification…"};
