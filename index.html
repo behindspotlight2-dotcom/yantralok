@@ -1755,7 +1755,7 @@ async function checkAstrologyOrder(){
    if(astrologyPollTimer)clearInterval(astrologyPollTimer);astrologyPollTimer=null;
    status.textContent="Payment confirmed. Preparing your report…";
    // Report generation endpoint must validate ownership and paid status server-side.
-   const {data:reportData,error:reportError}=await ylClient.functions.invoke("generate-astrology-report",{body:{order_id:activeAstrologyOrderId}});
+   const {data:reportData,error:reportError}=await ylClient.functions.invoke("astrology-report",{body:{order_id:activeAstrologyOrderId}});
    if(reportError)throw reportError;
    const reportText=reportData?.report_text||data.report_text||data.report_json;
    document.getElementById("astroReportContent").textContent=typeof reportText==="string"?reportText:JSON.stringify(reportText||reportData,null,2);
